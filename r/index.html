@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Cache-Control" content="no-cache">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Game plan">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#1f8a4c">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>Roman's game plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style id="css">
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f2,#0a130e);--card:light-dark(#fff,#132019);--ink:light-dark(#0d1f16,#e9f2ec);--soft:light-dark(#55675c,#9db3a5);--line:light-dark(#dbe5dd,#22352a);--tint:light-dark(#e8f3ec,#17291f);--pitch:light-dark(#14733c,#2fa863);--pitch2:#11663a;--glove:#ff6a1a;--gloveink:light-dark(#c94a08,#ff8a47);--chalk:#f6fbf7}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--glove);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) calc(110px + env(safe-area-inset-bottom,0px))}
+.hero{background:repeating-linear-gradient(90deg,var(--pitch2) 0 44px,#0f5c34 44px 88px);color:var(--chalk);padding:calc(env(safe-area-inset-top,0px) + 18px) max(16px,env(safe-area-inset-right,0px)) 22px}
+.hero .in{max-width:560px;margin:0 auto}
+h1{font:800 clamp(34px,9vw,46px)/1.02 'Barlow Condensed',sans-serif;margin:0}
+.date{opacity:.92;font-weight:500}
+.goal{position:relative;margin-top:16px;border:6px solid var(--chalk);border-bottom:0;border-radius:6px 6px 0 0;padding:16px 16px 18px;background-image:linear-gradient(rgba(255,255,255,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.14) 1px,transparent 1px);background-size:14px 14px}
+.goal::after{content:"";position:absolute;left:-30px;right:-30px;bottom:-4px;height:4px;background:var(--chalk);border-radius:2px}
+.kick{font-weight:600;font-size:15px;opacity:.95}
+.next{font:800 clamp(28px,8vw,38px)/1.05 'Barlow Condensed',sans-serif;margin:2px 0 8px}
+.cd{display:flex;gap:8px;flex-wrap:wrap}
+.cd b{background:var(--chalk);color:#11663a;border-radius:8px;padding:4px 10px;font:800 24px/1.1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;text-align:center;min-width:3.2em}
+.cd small{display:block;font:600 12px/1 Barlow,sans-serif;color:#4c6356}
+.msg{margin-top:14px;background:var(--glove);color:#fff;border-radius:12px;padding:10px 14px;font-weight:600}
+.msg:empty{display:none}
+h2{font:800 28px/1.1 'Barlow Condensed',sans-serif;margin:26px 0 10px}
+.sub{color:var(--soft);font-size:15px;margin:-4px 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.sched{list-style:none;margin:0;padding:4px 0}
+.sched li{display:grid;grid-template-columns:5.4em 1fr;gap:12px;padding:11px 14px;border-top:1px solid var(--line);align-items:baseline}
+.sched li:first-child{border-top:0}
+.sched .t{font:800 18px/1.3 'Barlow Condensed',sans-serif;white-space:nowrap;color:var(--pitch)}
+.sched li.done{opacity:.45}
+.sched li.game .t{color:var(--gloveink)}
+.sched li.nowl{padding:0 14px;border-top:0;display:flex;align-items:center;gap:8px;color:var(--gloveink);font-weight:600;font-size:13px}
+.sched li.nowl::after{content:"";flex:1;height:2px;background:var(--glove);border-radius:1px}
+.sched li.nowl+li{border-top:0}
+.tag{display:inline-block;font-size:12px;font-weight:600;background:var(--glove);color:#fff;border-radius:6px;padding:0 6px;margin-left:6px;vertical-align:2px}
+.tag.nx{background:var(--pitch)}
+.empty{padding:14px;color:var(--soft);margin:0}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:left;display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;min-height:84px}
+.tile strong{display:block;font:800 21px/1.05 'Barlow Condensed',sans-serif}
+.tile span{font-size:14px;color:var(--soft)}
+.tile.wide{grid-column:1/-1;grid-template-columns:auto 1fr;background:var(--tint)}
+.tile.wide svg{width:30px;height:30px;fill:none;stroke:var(--pitch);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ring{display:flex;align-items:center;gap:16px;padding:14px}
+.ring svg{flex:none}
+.ring p{margin:0}
+.ring strong{font:800 24px/1 'Barlow Condensed',sans-serif}
+.chk{list-style:none;margin:0;padding:0}
+.chk li{border-top:1px solid var(--line)}
+.chk li:first-child{border-top:0}
+.chk button{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:12px 14px;min-height:56px}
+.box{width:30px;height:30px;border-radius:8px;border:2px solid var(--soft);display:grid;place-items:center;transition:transform .15s}
+.on .box{background:var(--pitch);border-color:var(--pitch);transform:scale(1.08)}
+.on .box::after{content:"";width:8px;height:14px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-2px)}
+.on .lbl{text-decoration:line-through;color:var(--soft)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.days button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 0;line-height:1.15;min-height:56px}
+.days button b{display:block;font:800 20px/1.1 'Barlow Condensed',sans-serif}
+.days button span{font-size:12px;color:var(--soft)}
+.days button.sel{background:var(--pitch);border-color:var(--pitch);color:#fff}
+.days button.sel span{color:#e5f5ea}
+.days i{display:block;width:6px;height:6px;border-radius:3px;margin:3px auto 0;background:var(--glove)}
+.days i.no{visibility:hidden}
+.dayname{font:800 20px/1.2 'Barlow Condensed',sans-serif;margin:12px 0 8px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:8px}
+.gm{padding:10px 12px}
+.gm b{display:block;font:800 20px/1.1 'Barlow Condensed',sans-serif}
+.gm span{font-size:14px;color:var(--soft)}
+.drill{padding:14px;border-top:1px solid var(--line);display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center}
+.drill:first-child{border-top:0}
+.drill p{margin:0;font-size:15px;color:var(--soft);grid-column:2/-1}
+.drill strong{font-weight:600}
+.drill .box{border:2px solid var(--soft);background:none;padding:0;width:30px;height:30px}
+.drill .on.box{background:var(--pitch);border-color:var(--pitch)}
+.drill .on.box::after{content:"";width:8px;height:14px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-2px)}
+.when{font-size:14px;color:var(--soft);white-space:nowrap;font-weight:500}
+.go{background:var(--pitch);color:#fff;border:0;border-radius:999px;padding:8px 16px;font-weight:600;white-space:nowrap;min-height:44px}
+.big{display:block;width:100%;background:var(--glove);color:#fff;border:0;border-radius:14px;padding:14px;font:800 24px/1.1 'Barlow Condensed',sans-serif;min-height:56px;margin-bottom:12px}
+.row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.btn{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-weight:600;min-height:44px}
+.btn.pri{background:var(--pitch);border-color:var(--pitch);color:#fff}
+.btn.save{background:var(--glove);border-color:var(--glove);color:#fff}
+.banner{background:var(--tint);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.banner p{margin:0 0 4px;font-weight:600}
+.banner .row{margin-top:6px}
+.ed{list-style:none;margin:0;padding:0}
+.ed li{padding:12px 14px;border-top:1px solid var(--line);display:grid;gap:8px}
+.ed li:first-child{border-top:0}
+.ed label{font-size:14px;font-weight:600;color:var(--soft)}
+.ed input,.ed textarea{width:100%;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink)}
+.ed textarea{min-height:70px;resize:vertical}
+.ed .two{display:grid;grid-template-columns:1fr 6.5em;gap:8px}
+.ed .acts{display:flex;gap:6px;justify-content:flex-end}
+.ic{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0}
+.ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ic.del{color:var(--gloveink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{background:var(--tint);border:1px dashed var(--pitch);border-radius:999px;padding:8px 14px;min-height:44px;font-size:15px}
+.note{font-size:14px;color:var(--soft);margin-top:10px}
+.sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom,0px));width:min(528px,calc(100% - 24px));background:var(--ink);color:var(--bg);border-radius:18px;padding:14px 16px 16px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:5}
+.sheet .top{display:flex;justify-content:space-between;gap:10px;font-size:14px;opacity:.85}
+.sheet h3{margin:2px 0 0;font:800 24px/1.1 'Barlow Condensed',sans-serif}
+.sheet .clock{font:800 64px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;margin:6px 0}
+.bar{height:8px;border-radius:4px;background:rgba(127,127,127,.35);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--glove)}
+.sheet .row button{flex:1;border-radius:999px;border:1px solid currentColor;background:none;padding:10px 0;min-height:44px;font-weight:600}
+.sheet .row button.main{background:var(--glove);border-color:var(--glove);color:#fff}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 14px);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 16px;font-weight:600;z-index:9;width:max-content;max-width:calc(100% - 32px)}
+.copybox{width:100%;min-height:120px;margin-top:10px;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));z-index:4}
+nav button{background:none;border:0;padding:6px 0;font-size:12px;font-weight:600;color:var(--soft);display:grid;justify-items:center;gap:2px;min-height:52px}
+nav button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button.sel{color:var(--pitch)}
+.foot{color:var(--soft);font-size:14px;margin-top:24px}
+.conf{position:fixed;inset:0;pointer-events:none;z-index:8;overflow:hidden}
+.conf i{position:absolute;top:40%;left:50%;width:10px;height:14px;border-radius:2px;animation:pop 1.1s ease-out forwards}
+@keyframes pop{to{transform:translate(var(--x),var(--y)) rotate(540deg);opacity:0}}
+.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.streak{background:var(--glove);color:#fff;border-radius:14px;padding:6px 12px;text-align:center;line-height:1}
+.streak b{display:block;font:800 30px/1 'Barlow Condensed',sans-serif}
+.streak span{font-size:12px;font-weight:600}
+.lvl{margin-top:12px}
+.lvt{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px}
+.lvt b{font:800 20px/1 'Barlow Condensed',sans-serif}
+.xpbar{height:10px;border-radius:5px;background:rgba(255,255,255,.25);margin-top:6px;overflow:hidden}
+.xpbar i{display:block;height:100%;background:var(--glove);border-radius:5px;transition:width .4s}
+.move{background:var(--card);border:3px solid var(--glove);border-radius:18px;padding:16px;margin-top:18px}
+.mk{font-weight:600;color:var(--gloveink);font-size:15px}
+.mt{font:800 clamp(30px,8vw,40px)/1.05 'Barlow Condensed',sans-serif;margin:2px 0 4px}
+.ms{margin:0 0 14px;color:var(--soft)}
+.ms b{color:var(--gloveink)}
+.mega{display:block;width:100%;background:var(--glove);color:#fff;border:0;border-radius:16px;padding:16px;font:800 26px/1.1 'Barlow Condensed',sans-serif;min-height:64px}
+.mega:active{transform:scale(.98)}
+.saves{margin:16px 0 8px}
+.sv-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:15px}
+.sv-top span{color:var(--soft)}
+.nets{display:flex;gap:6px;margin-top:8px}
+.nets i{flex:1;height:14px;border-radius:7px;background:var(--line)}
+.nets i.on{background:var(--pitch)}
+.mlist{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.mlist button{display:grid;grid-template-columns:30px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:58px}
+.mlist .pts{font:800 18px/1 'Barlow Condensed',sans-serif;color:var(--gloveink)}
+.mlist .on .pts{color:var(--soft)}
+.sch{margin-top:18px}
+.sch summary{padding:14px;font:800 22px/1.1 'Barlow Condensed',sans-serif;cursor:pointer;min-height:52px}
+.chores{display:flex;gap:8px;align-items:center}
+.chores svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--pitch);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tring{position:relative;width:170px;height:170px;margin:8px auto}
+.tring svg{width:100%;height:100%}
+.tring .clock{position:absolute;inset:0;display:grid;place-items:center;margin:0;font-size:48px}
+.fly{position:fixed;left:50%;top:38%;transform:translateX(-50%);font:800 44px/1 'Barlow Condensed',sans-serif;color:var(--glove);z-index:9;pointer-events:none;animation:fly 1s ease-out forwards}
+@keyframes fly{to{transform:translate(-50%,-70px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.fly{animation:none;opacity:0}.xpbar i{transition:none}}
+.dream{background:repeating-linear-gradient(90deg,#11663a 0 44px,#0f5c34 44px 88px);color:#f6fbf7;border-radius:18px;padding:16px;margin-top:18px}
+.dream .mk{color:#ffd2b8}
+.dream .ms{color:#e2efe6}
+.dream .ms b{color:#fff}
+.dbar{height:12px;border-radius:6px;background:rgba(255,255,255,.25);overflow:hidden;margin:4px 0 6px}
+.dbar i{display:block;height:100%;background:var(--glove);border-radius:6px}
+.dline{margin-top:8px;font-weight:600;font-size:15px;opacity:.95}
+.wocard{padding:14px;display:grid;gap:4px}
+.wocard strong{font:800 26px/1.1 'Barlow Condensed',sans-serif}
+.wocard .mega{margin-top:10px}
+.woweek{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.woweek li{display:grid;grid-template-columns:5.5em 1fr;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.woweek li.tod{border:2px solid var(--glove)}
+.woweek b{font:800 18px/1.2 'Barlow Condensed',sans-serif}
+.sheet .how{margin:4px 0 0;font-size:15px;opacity:.85}
+.sess{background:var(--card);border:3px solid var(--pitch);border-radius:18px;padding:16px;margin-top:14px}
+.sess .chk.card{margin-top:10px}
+.qs{margin-top:10px}
+.qs summary{padding:14px;font:800 20px/1.2 'Barlow Condensed',sans-serif;min-height:52px;cursor:pointer}
+.snotes{margin-top:10px;padding:14px}
+.snotes strong{font:800 22px/1.1 'Barlow Condensed',sans-serif}
+.snotes label{display:block;font-size:14px;font-weight:600;color:var(--soft);margin:10px 0 4px}
+.snotes textarea{width:100%;min-height:64px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink)}
+.verse{background:var(--tint);border-radius:18px;padding:16px;margin-top:14px}
+.verse blockquote,.fv blockquote{margin:4px 0 6px;font:600 20px/1.35 Barlow,sans-serif}
+.vref{font:800 18px/1.1 'Barlow Condensed',sans-serif;color:var(--pitch)}
+.verse .row{margin-top:10px}
+.fv{padding:14px;margin-bottom:10px}
+.fv .btn{margin-top:8px}
+.bignext{display:grid;gap:4px;width:100%;text-align:left;background:var(--card);border:2px solid var(--pitch);border-radius:16px;padding:14px;margin-top:14px;min-height:64px}
+.bignext strong{font:800 22px/1.1 'Barlow Condensed',sans-serif}
+.bignext .sub{margin:0}
+.gbar{display:block;height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:4px 0 2px}
+.gbar i{display:block;height:100%;background:var(--pitch);border-radius:5px}
+.bg{margin-bottom:12px}
+.bg .bgh{display:flex;justify-content:space-between;gap:10px;padding:14px 14px 2px}
+.bg .bgh strong{font:800 24px/1.1 'Barlow Condensed',sans-serif}
+.bg .bgh span{font:800 20px/1.1 'Barlow Condensed',sans-serif;color:var(--pitch)}
+.bg>.gbar{margin:6px 14px 8px}
+.bg.won{border:2px solid var(--glove)}
+.bg.won .gbar i{background:var(--glove)}
+.wonl{margin:0;padding:0 14px 14px;font-weight:600;color:var(--gloveink)}
+.ed1{padding:14px;margin-bottom:12px}
+.ed1 label{display:block;font-size:14px;font-weight:600;color:var(--soft);margin-bottom:4px}
+.ed1 input{width:100%;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink)}
+.stp{display:grid;gap:8px;margin-top:10px;padding-left:12px;border-left:3px solid var(--line)}
+.srow{display:grid;grid-template-columns:1fr 44px;gap:8px}
+.chk li.hwg{display:flex;justify-content:space-between;gap:8px;padding:12px 14px 6px;background:var(--tint);font:800 19px/1.2 'Barlow Condensed',sans-serif}
+.chk li.hwg span:last-child{color:var(--gloveink);font-size:16px}
+.chk li.hws button{padding-left:42px;min-height:50px}
+.chk li.hws .lbl{font-size:15px}
+.chk li.hws .pts{font:800 15px/1 'Barlow Condensed',sans-serif;color:var(--gloveink)}
+.hwcard{background:light-dark(#fff3ea,#2a1a10);border:2px solid var(--glove);border-radius:16px;padding:2px 16px 16px;margin-top:18px}
+.hwcard h2{margin-top:12px;color:var(--gloveink)}
+.lead{margin:-4px 0 10px;font-size:17px}
+.hwrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.hwrow div{background:var(--card);border-radius:12px;padding:10px 12px}
+.hwrow strong{display:block;font:800 32px/1 'Barlow Condensed',sans-serif}
+.hwrow span{font-size:14px;color:var(--soft)}
+.sched li.hwl .t{color:var(--gloveink)}
+.sched li.hwl{background:light-dark(#fff3ea,#2a1a10)}
+.chk li.hwi{display:flex;align-items:center;padding-right:10px}
+.chk li.hwi>button:first-child{flex:1}
+.lbl b{font-weight:600}
+.addhw{padding:14px}
+.addhw label{display:block;font-size:14px;font-weight:600;color:var(--soft);margin:8px 0 4px}
+.addhw input{width:100%;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink)}
+.addhw .two{display:grid;grid-template-columns:1fr 6.5em;gap:8px}
+@media(prefers-reduced-motion:reduce){.box{transition:none}.conf{display:none}}
+</style>
+</head><body>
+<div id="app"></div>
+<script id="state" type="application/json">{"updated":"Dec 19, 2026","note":"","week":{"0":[["","Soccer game if scheduled (check Games)"],["9:30 am","Mass (until 10:30)"],["11:00 am","Homework, 1 hour"],["8:45 pm","Lights out"]],"1":[["7:43 am","Bus to school","s"],["3:30 pm","Home and snack","s"],["3:45 pm","Homework until you leave for practice","p"],["4:15 pm","Leave for practice (5:30 to 6:50, Beaverton)","p"],["8:45 pm","Lights out"]],"2":[["7:43 am","Bus to school","s"],["3:30 pm","Home and snack","s"],["3:45 pm","Homework, 1 hour","s"],["8:45 pm","Lights out"]],"3":[["7:43 am","Bus to school","s"],["3:30 pm","Home and snack","s"],["3:45 pm","Homework until you leave for practice","p"],["4:15 pm","Leave for practice (5:30 to 6:50, Beaverton)","p"],["8:45 pm","Lights out"]],"4":[["7:43 am","Bus to school","s"],["3:30 pm","Home and snack","s"],["3:45 pm","Homework, 1 hour","s"],["5:40 pm","Leave for practice (6:50 to 8:10, Beaverton)","p"],["8:45 pm","Lights out"]],"5":[["7:43 am","Bus to school","s"],["3:30 pm","Home and snack","s"],["3:45 pm","Homework, 1 hour","s"],["","Family movie night"]],"6":[["10:00 am","Homework, 1 hour"],["","Private session or game (Mom will add the time)"]]},"events":[["2026-12-15","","Surf x Nike shoot: black away kit, warm jacket, sweats, homework"],["2026-12-17","Night","Grandma and Grandpa arrive from Mexico"],["2026-12-21","12:00 pm","Private keeper session, APGK, Tigard High School turf (until 2:00)"],["2026-12-22","","No Confirmation class (Posadas)"],["2026-12-23","12:00 pm","Private keeper session, APGK, Tigard High School turf (until 2:00)"],["2026-12-24","","Christmas Eve"],["2026-12-25","","Christmas Day"],["2026-12-29","","No Confirmation class (Posadas)"],["2026-12-31","","New Year's Eve"],["2027-01-01","","New Year's Day"],["2027-01-05","6:00 pm","Confirmation class until 7:00"],["2027-01-10","6:00 am","Game: home vs Western Washington Surf"],["2027-01-12","6:00 pm","Confirmation class until 7:00"],["2027-01-16","6:00 am","Game: home vs Sound FC"],["2027-01-17","6:00 am","Game: home vs Washington Rush"],["2027-01-17","1:00 pm","Arrive for Children's Mass (Mass at 1:30, in Spanish)"],["2027-01-19","6:00 pm","Confirmation class until 7:00"],["2027-01-23","6:00 am","Game: away at Washington East Surf"],["2027-01-24","6:00 am","Game: away at Sozo FC"],["2027-01-26","6:00 pm","Confirmation class until 7:00"],["2027-01-30","6:00 am","Game: away at Atletico FC"],["2027-01-31","6:00 am","Game: away at Atletico Azul"],["2027-02-02","6:00 pm","Confirmation class until 7:00"],["2027-02-09","6:00 pm","Confirmation class until 7:00"],["2027-02-13","6:30 pm","Arrive for Children's Mass (Mass at 7:00, in Spanish)"],["2027-02-16","6:00 pm","Confirmation class until 7:00"],["2027-02-23","6:00 pm","Confirmation class until 7:00"],["2027-03-02","6:00 pm","Confirmation class until 7:00"],["2027-03-06","9:00 am","Confirmation: Confessions (to be confirmed)"],["2027-03-09","6:00 pm","Confirmation class until 7:00"],["2027-03-14","9:00 am","Arrive for Children's Mass (Mass at 9:30, in English)","rm"],["2027-03-16","6:00 pm","Confirmation class until 7:00"],["2027-03-23","","No Confirmation class (spring break)"],["2027-03-30","","No Confirmation class (parents' meeting)"],["2027-04-03","4:30 pm","Arrive for Children's Mass (Mass at 5:00, in English)"],["2027-04-06","6:00 pm","Confirmation class until 7:00"],["2027-04-13","6:00 pm","Confirmation class until 7:00"],["2027-04-20","6:00 pm","Confirmation class until 7:00"],["2027-04-27","6:00 pm","Confirmation class until 7:00"],["2027-05-04","6:00 pm","Confirmation class until 7:00 (to be confirmed)"],["2027-05-08","","Confirmation youth retreat, time to be confirmed"],["2027-05-11","6:00 pm","Confirmation class until 7:00 (to be confirmed)"],["2027-05-18","6:00 pm","Confirmation celebration, last class, until 7:00 (to be confirmed)"]],"goals":["Homework done before leaving for practice","Glove and ball work 10 minutes, 4 days this week","Drink a full water bottle before practice","In bed by 8:45 on school nights"],"train":[["Warm-up: keeper footwork","4","Side shuffles across your goal line, then quick drop steps back. Stay low and never cross your feet."],["Handling: W catches and scoops","5","Throw a ball at a wall from 3 to 4 big steps away. Catch high balls in the W shape, chest balls in a basket, and scoop low rollers. Soft hands, eyes on the ball."],["Reactions: rebound saves","4","Stand closer to the wall and throw harder so the ball comes back fast. Catch or parry it. Count your clean saves."],["Diving: kneeling dives","5","From your knees, fall to each side onto a pillow or grass. Hands to the ball first, land on hip and shoulder, never your elbow."],["Set position and angles","3","Picture shots from the left, middle and right. Step to cut the angle, set your feet before the shot, hands ready. Hold 30 seconds, rest 15."],["Explosive power: jumps and bounds","3","10 tuck jumps, then 10 side bounds each way. Land softly on both feet. Stop if anything hurts."],["Distribution","4","Roll, throw overhand and drop-kick to a target. Aim throws at chest height for a teammate."],["Communication calls","2","Practice your calls out loud: Keeper! Away! Time! Step up! Short and loud."],["Keeper cool-down stretch","4","Hips, groin, hamstrings, shoulders and wrists. Breathe slowly."]],"daily":[["7:20 am","Wake up"],["7:25 am","Shower"],["7:00 pm","Take your vitamins"]],"breaks":[["2026-12-19","2027-01-03"]],"breakDay":[["10:00 am","Homework and missing assignments, 1 hour"]],"homework":[["Social Studies 8","Hey King! CRR","Dec 9"],["Social Studies 8","Town Meeting 1","Dec 9"],["Social Studies 8","Town Meeting 2","Dec 9"],["Spanish Language Arts 8","Oración y práctica","Nov 9"],["Spanish Language Arts 8","Registro de lectura, noviembre 2026","Dec 4"],["Spanish Language Arts 8","Proyecto de reporte del libro (book report project)","Dec 11",["Find the project instructions and your book","Write down the main parts: characters, setting, what happens","Write a first draft","Finish it, check spelling, and turn it in"]],["Math 8","Tarea #3 práctica adicional 2-1","Nov 12"],["Math 8","TC #6 p.105 práctica de lección 2-3","Nov 30"],["Math 8","TC #7 ecuaciones con variables en ambos lados","Dec 1"],["Math 8","TC #8 p.113 práctica de lección 2-4","Dec 2"],["Math 8","TC #9 guía de estudio: ecuaciones","Dec 4"],["Math 8","Tarea #4 ecuaciones con soluciones especiales","Dec 4"]],"noPractice":[["2026-12-21","2027-01-03"]],"big":[{"title":"Be the starting keeper for Surf","steps":["Train keeper skills at home 4 days a week","Make 50 clean W catches in a row","Dive and land safely on both sides","Organize my defense: call out every corner and free kick"]},{"title":"Study the game like a pro","steps":["Watch a pro keeper's highlights and pick one thing to copy","Ask my coach for one thing to work on","Watch my own game video and write 2 things to fix","Keep a training journal for 2 weeks"]},{"title":"Keep school strong so every door stays open","steps":["Turn in every missing assignment","Do 2 homework rounds a day for 2 weeks","Check my homework list every day after school","Ask a teacher for help when I'm stuck"]},{"title":"Build keeper speed and power","steps":["Do 30 quick side shuffles without crossing my feet","Hold a plank for 60 seconds","Do 3 sets of 10 tuck jumps with soft landings","Stretch hips and shoulders every night for a week"]}],"dream":"Become a professional goalkeeper","workouts":{"power":{"name":"Keeper power","blocks":[["Warm-up","4","Jumping jacks, high knees and arm circles. Get loose."],["Squat jumps","4","3 rounds of 8. Land soft, knees over toes. Rest between rounds."],["Side bounds","4","3 rounds of 8 each way. Push off hard, stick the landing like a dive push-off."],["Push-ups","4","3 rounds of 8 to 10. Knees down is fine. Strong arms for strong saves."],["Plank","3","3 times 30 seconds. Tight belly, flat back."],["Stretch","4","Hips, groin, hamstrings and shoulders."]]},"feet":{"name":"Quick feet and reactions","blocks":[["Warm-up","4","Easy jog in place, skips, side shuffles."],["Footwork patterns","6","Shuffle, crossover step, drop step. 20 seconds on, 20 off. Stay low, never cross your feet when shuffling."],["Drop step and sprint","5","Drop step back, then sprint 5 big steps. 8 times. Walk back to rest."],["Wall reactions","6","Throw at a wall from close up and react to the rebound. Catch, parry, reset."],["Ball taps","3","Tap the top of a ball with alternating feet as fast as you can. 20 seconds on, 20 off."],["Stretch","4","Calves, hips, groin and wrists."]]},"core":{"name":"Keeper core and strength","blocks":[["Warm-up","4","Jumping jacks, lunges with a twist, arm circles."],["Goblet squats","5","Hold a light kettlebell at your chest. 3 sets of 10. Form first, go light."],["Reverse lunges","4","3 sets of 8 each leg. Bodyweight or light dumbbells."],["Dumbbell rows","4","Light dumbbell, one arm at a time on the bench. 3 sets of 10 each side."],["Dead bugs and side planks","5","3 rounds: 10 dead bugs, then 20 seconds side plank each side."],["Stretch","4","Hips, back, shoulders."]]},"cardio":{"name":"Rower or treadmill intervals","blocks":[["Warm-up","4","Easy rowing or walking on the treadmill."],["Intervals","12","8 rounds: 30 seconds hard, 60 seconds easy. Hard means fast, not heavy."],["Cool down","3","Easy pace, slow your breathing."],["Mobility","6","Hip openers, deep squat hold, shoulder and wrist circles."]]},"light":{"name":"Light day: stretch and recover","blocks":[["Easy walk or bike","8","Easy pace. Talk-out-loud easy."],["Keeper mobility","8","Hip openers, deep squat hold, shoulder circles, wrist stretches."],["Breathing","2","Slow breaths: in for 4, out for 6."]]}},"woPlan":{"school":{"0":"light","2":"power","5":"feet","6":"core"},"break":{"0":"light","1":"power","2":"feet","3":"light","4":"core","5":"cardio","6":"power"}},"breakWake":[["9:30 am","Wake up"],["9:35 am","Shower"]],"sessionPrep":{"pack":["Game gloves","Backup gloves","Turf shoes or cleats that work on turf","Shin guards","Padded shorts or pants","Long-sleeve top for dives","Warm layer and rain jacket","Big water bottle","Snack for the ride home","Towel and dry clothes for the drive"],"questions":["What do you want to work on with me first?","What's the one thing to fix before my next Surf game?","What drills can I do at home on off days?","How's my footwork and set position?","How's my distribution, throws and kicks?","What should I do differently on crosses and 1v1s?","Anything I should bring or wear next time?","Do you offer more sessions after break?"]},"breakWakeSun":[["8:30 am","Wake up"],["8:35 am","Shower"]],"verses":[{"ref":"Philippians 4:13","text":"I can do all things through Christ who strengthens me.","g":true},{"ref":"Joshua 1:9","text":"Haven’t I commanded you? Be strong and courageous. Don’t be afraid. Don’t be dismayed, for the LORD your God is with you wherever you go.","g":true},{"ref":"Colossians 3:23","text":"And whatever you do, work heartily, as for the Lord and not for men,","g":false},{"ref":"Isaiah 40:31","text":"but those who wait for the LORD will renew their strength. They will mount up with wings like eagles. They will run, and not be weary. They will walk, and not faint.","g":false},{"ref":"1 Corinthians 9:24","text":"Don’t you know that those who run in a race all run, but one receives the prize? Run like that, so that you may win.","g":true},{"ref":"1 Corinthians 9:25","text":"Every man who strives in the games exercises self-control in all things.","g":false},{"ref":"2 Timothy 4:7","text":"I have fought the good fight. I have finished the course. I have kept the faith.","g":false},{"ref":"Hebrews 12:1","text":"Therefore let’s also, seeing we are surrounded by so great a cloud of witnesses, lay aside every weight and the sin which so easily entangles us, and let’s run with perseverance the race that is set before us,","g":false},{"ref":"Hebrews 12:11","text":"All chastening seems for the present to be not joyous but grievous; yet afterward it yields the peaceful fruit of righteousness to those who have been trained by it.","g":false},{"ref":"Proverbs 16:3","text":"Commit your deeds to the LORD, and your plans shall succeed.","g":false},{"ref":"Galatians 6:9","text":"Let’s not be weary in doing good, for we will reap in due season if we don’t give up.","g":false},{"ref":"1 Corinthians 16:13","text":"Watch! Stand firm in the faith! Be courageous! Be strong!","g":true},{"ref":"2 Timothy 1:7","text":"For God didn’t give us a spirit of fear, but of power, love, and self-control.","g":true},{"ref":"Isaiah 41:10","text":"Don’t you be afraid, for I am with you. Don’t be dismayed, for I am your God. I will strengthen you. Yes, I will help you. Yes, I will uphold you with the right hand of my righteousness.","g":true},{"ref":"1 Timothy 4:12","text":"Let no man despise your youth; but be an example to those who believe, in word, in your way of life, in love, in spirit, in faith, and in purity.","g":false},{"ref":"James 1:12","text":"Blessed is a person who endures temptation, for when he has been approved, he will receive the crown of life which the Lord promised to those who love him.","g":false},{"ref":"James 1:3-4","text":"knowing that the testing of your faith produces endurance. Let endurance have its perfect work, that you may be perfect and complete, lacking in nothing.","g":false},{"ref":"1 Corinthians 10:31","text":"Whether therefore you eat or drink, or whatever you do, do all to the glory of God.","g":false},{"ref":"Philippians 3:14","text":"I press on toward the goal for the prize of the high calling of God in Christ Jesus.","g":true},{"ref":"2 Chronicles 15:7","text":"But you be strong! Don’t let your hands be slack, for your work will be rewarded.","g":false},{"ref":"Psalm 28:7","text":"The LORD is my strength and my shield. My heart has trusted in him, and I am helped. Therefore my heart greatly rejoices. With my song I will thank him.","g":true},{"ref":"Psalm 18:33","text":"He makes my feet like deer’s feet, and sets me on my high places.","g":true},{"ref":"Deuteronomy 31:6","text":"Be strong and courageous. Don’t be afraid or scared of them, for the LORD your God himself is who goes with you.","g":true},{"ref":"Ecclesiastes 9:10","text":"Whatever your hand finds to do, do it with your might;","g":false},{"ref":"Proverbs 14:23","text":"In all hard work there is profit,","g":false},{"ref":"Matthew 19:26","text":"With men this is impossible, but with God all things are possible.","g":false}],"bibleName":"World English Bible"}</script>
+<script id="main">
+{
+const S=JSON.parse(document.getElementById('state').textContent);
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],DL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parseD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const md=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const toMin=t=>{const m=/^(\d{1,2}):(\d{2})\s*(am|pm)$/i.exec((t||'').trim());if(!m)return null;let h=+m[1]%12;if(m[3].toLowerCase()==='pm')h+=12;return h*60+ +m[2]};
+const fmtNow=d=>d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).toLowerCase();
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('rgp-'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('rgp-'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('rgp-'+k)}catch(e){}}};
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
+const hash=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return String(h)};
+
+/* Mom's lists, from the page. Roman's own edits live on his phone and win until Mom changes hers. */
+const MOM={big:(S.big||[]).map((g,i)=>({id:'b'+i,title:g.title,steps:g.steps.map((t,j)=>({id:'b'+i+'s'+j,text:t}))})),goals:S.goals.map((t,i)=>({id:String(i),text:t})),train:S.train.map((t,i)=>({id:String(i),name:t[0],min:+t[1]||5,how:t[2]||''}))};
+const BASE={big:hash(JSON.stringify(S.big||[])),goals:hash(JSON.stringify(S.goals)),train:hash(JSON.stringify(S.train))};
+const KEY={big:'myBig',goals:'myGoals',train:'myTrain'};
+const mine=w=>{const m=store.get(KEY[w],null);return m&&Array.isArray(m.items)?m:null};
+const list=w=>{const m=mine(w);return m?m.items:MOM[w]};
+const momChanged=w=>{const m=mine(w);return !!m&&m.base!==BASE[w]};
+
+let tab=store.get('tab','today');if(!['today','hw','week','goals','train'].includes(tab))tab='today';
+let selDay=0,edit=null,draft=null,timer=null,toastT=null,copyText=null,actx=null,lock=null;
+
+const isBreak=d=>{const k=ymd(d);return (S.breaks||[]).some(([a,b])=>k>=a&&k<=b)};
+const hasSession=d=>S.events.some(e=>e[0]===ymd(d)&&/keeper session/i.test(e[2]));
+const isPracticeDay=d=>((S.week[d.getDay()]||[]).some(e=>e[2]==='p')&&!inRange(d,S.noPractice))||hasSession(d);
+const woFor=d=>{const plan=S.woPlan||{};if(isPracticeDay(d))return null;const k=(inRange(d,S.noPractice)?plan.break:plan.school)||{};const id=k[d.getDay()];const w=id&&(S.workouts||{})[id];return w?{id,...w,mins:w.blocks.reduce((a,b)=>a+(+b[1]||0),0)}:null};
+const inRange=(d,r)=>{const k=ymd(d);return (r||[]).some(([a,b])=>k>=a&&k<=b)};
+const itemsFor=d=>{const key=ymd(d),dow=d.getDay(),brk=isBreak(d)&&dow>0&&dow<6,np=inRange(d,S.noPractice);const hadP=(S.week[dow]||[]).some(e=>e[2]==='p');const ev=S.events.filter(e=>e[0]===key).map(e=>({t:e[1],x:e[2],game:/^game/i.test(e[2])}));const dly=isBreak(d)&&S.breakWake?[...((dow===0&&S.breakWakeSun)||S.breakWake),...(S.daily||[]).filter(e=>!/^(wake up|shower)$/i.test(e[1]))]:(S.daily||[]);const wk=[...dly,...(S.week[dow]||[]).filter(e=>!(brk&&e[2]==='s')&&!(np&&e[2]==='p')&&!(/^Mass \(/.test(e[1])&&S.events.some(v=>v[0]===key&&v[3]==='rm'))),...(brk?S.breakDay||[]:[]),...(np&&hadP?[['','No team practice: Surf winter break']]:[]),...(woFor(d)?[['',`Workout after homework: ${woFor(d).name}`]]:[])].map(e=>({t:e[0],x:e[1],hw:/^homework/i.test(e[1])}));return [...ev,...wk].sort((a,b)=>(toMin(a.t)??-1)-(toMin(b.t)??-1))};
+const games=()=>{const t=ymd(new Date());return S.events.filter(e=>/^game/i.test(e[2])&&e[0]>=t)};
+const nextUp=()=>{const now=new Date(),n=now.getHours()*60+now.getMinutes();for(let i=0;i<60;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);for(const it of itemsFor(d)){const m=toMin(it.t);if(m===null)continue;if(i===0&&m<=n)continue;return {...it,at:new Date(d.getFullYear(),d.getMonth(),d.getDate(),Math.floor(m/60),m%60),d}}}return null};
+const weekKey=()=>{const n=new Date();return 'g'+ymd(new Date(n.getFullYear(),n.getMonth(),n.getDate()-n.getDay()))};
+const trainKey=()=>'t'+ymd(new Date());
+const ringSvg=(done,total,size=68)=>{const r=size*.38,c=2*Math.PI*r,p=total?Math.min(1,done/total):0,h=size/2;return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="var(--line)" stroke-width="${size*.12}"/><circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="${p===1?'var(--glove)':'var(--pitch)'}" stroke-width="${size*.12}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}" transform="rotate(-90 ${h} ${h})"/><text x="${h}" y="${h+size*.09}" text-anchor="middle" font-size="${size*.25}" font-weight="800" fill="currentColor" font-family="Barlow Condensed">${Math.round(p*100)}%</text></svg>`};
+const I={today:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',week:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',goals:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',train:'<path d="M7 21v-6l-2-3V6a2 2 0 0 1 4 0v4M9 10V4a2 2 0 0 1 4 0v6M13 10V5a2 2 0 0 1 4 0v6M17 11V8a2 2 0 0 1 4 0v6c0 4-3 7-7 7h-3"/>',up:'<path d="M6 15l6-6 6 6"/>',down:'<path d="M6 9l6 6 6-6"/>',del:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',hw:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 7h6M9 11h6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',list:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
+const TABS=[['today','Today'],['hw','Homework'],['goals','Goals'],['train','Train'],['week','Week']];
+
+function goalStats(){const g=list('goals'),d=store.get(weekKey(),{});return {g,d,n:g.filter(x=>d[x.id]).length}}
+function hwStats(){const mom=(S.homework||[]).map(h=>{const id='m'+hash((h[0]||'')+'|'+(h[1]||''));return {id,cls:h[0]||'',what:h[1]||'',due:h[2]||'',steps:(h[3]||[]).map((x,j)=>({id:id+'s'+j,text:x}))}});const own=store.get('myHw',[]);const all=[...mom,...own.map(x=>({...x,own:true}))];const d=store.get('hwdone',{});return {all,d,n:all.filter(x=>d[x.id]).length,mins:+store.get('hm'+ymd(new Date()),0)||0}}
+const LEVELS=[[0,'Rookie keeper'],[100,'Starter'],[250,'Shot stopper'],[450,'The Wall'],[700,'Captain'],[1000,'Golden Glove'],[1400,'Legend']];
+const xpTotal=()=>+store.get('xp',0)||0;
+const level=x=>{let i=0;while(i<LEVELS.length-1&&x>=LEVELS[i+1][0])i++;const cur=LEVELS[i],nx=LEVELS[i+1];return {i,name:cur[1],from:cur[0],to:nx?nx[0]:null,next:nx?nx[1]:null}};
+const dayKey=d=>ymd(d||new Date());
+const earned=()=>store.get('x'+dayKey(),{});
+function award(k,pts,on=true){const x=earned();const before=level(xpTotal()).i;let t=xpTotal();if(on&&!(k in x)){x[k]=pts;t+=pts}else if(!on&&(k in x)){t-=x[k];delete x[k]}else return 0;store.set('x'+dayKey(),x);store.set('xp',Math.max(0,t));if(on){if(pts>0)flyPts(pts);if(level(t).i>before){setTimeout(()=>{toast('Level up! You are now '+level(t).name+'.');confetti()},400)}}return pts}
+function awardOnce(k,pts,on){const m=store.get('perm',{});if(on&&!m[k]){m[k]=pts;store.set('perm',m);const before=level(xpTotal()).i;const t=xpTotal()+pts;store.set('xp',t);flyPts(pts);if(level(t).i>before)setTimeout(()=>{toast('Level up! You are now '+level(t).name+'.');confetti()},400)}else if(!on&&m[k]){store.set('xp',Math.max(0,xpTotal()-m[k]));delete m[k];store.set('perm',m)}}
+function bigStats(){const b=list('big'),d=store.get('bigdone',{});return b.map(g=>({...g,n:g.steps.filter(x=>d[x.id]).length,d}))}
+const rounds=d=>+store.get('hr'+dayKey(d),0)||0;
+const CHAL=['Keeper core: plank 45 seconds, twice','20 wall catches in a row with no drops','50 quick side shuffles, stay low','10 kneeling dives each side','Hold set position 3 times for 30 seconds','10 throws that hit a target','Juggle the ball 25 times','10 goal kicks at a spot on the wall','Catch 15 high balls you throw to yourself','Shout 10 keeper calls loud: Keeper! Away! Time!'];
+const challenge=()=>{const n=new Date(),doy=Math.floor((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(n.getFullYear(),0,0))/86400000);return CHAL[doy%CHAL.length]};
+const HWR=20,BRK=5;
+function mission(){const x=earned(),h=hwStats(),ts=trainStats(),r=rounds(),missing=h.all.length-h.n;const todo=h.all.filter(y=>!h.d[y.id]);const sd=store.get('hwsteps',{});const work=k=>{const y=todo[k]||todo[0];if(!y)return HWR+' min focus, then a '+BRK+' min break';const part=(y.steps||[]).find(z=>!sd[z.id]);return 'Work on '+(y.cls?y.cls+': ':'')+(part?part.text+' ('+y.what+')':y.what)};const st=[
+{k:'shower',t:'Up and showered',sub:'Morning routine',pts:5,done:'shower' in x,btn:'I did it',act:'tick'},
+{k:'hw1',t:'Homework round 1',sub:work(0),pts:15,done:r>=1,btn:'Start round 1',act:'hw'},
+{k:'hw2',t:'Homework round 2',sub:work(r>=1?1:0),pts:15,done:r>=2,btn:'Start round 2',act:'hw'}];
+if(missing>0||'turnin' in x)st.push({k:'turnin',t:'Turn in a missing assignment',sub:missing+' left on your list',pts:20,done:'turnin' in x,btn:'Open my list',act:'tab',tab:'hw'});
+{const w=woFor(new Date());if(w)st.push({k:'wo',t:'Workout: '+w.name,sub:`About ${w.mins} min, after homework`+(new Date().getDay()===6?'. Skip it if you have a game or session today.':''),pts:w.id==='light'?5:15,done:!!store.get('wo'+dayKey(),0),btn:'Start workout',act:'wo'})}
+st.push({k:'drill',t:'One keeper drill',sub:'Any drill on the Train tab',pts:10,done:ts.n>=1,btn:'Start a drill',act:'drill'});
+st.push({k:'chal',t:"Today's keeper challenge",sub:challenge(),pts:15,done:'chal' in x,btn:'Challenge done',act:'tick'});
+st.push({k:'vit',t:'Take your vitamins',sub:'Every day around 7 PM',pts:5,done:'vit' in x,btn:'I took them',act:'tick'});
+return st}
+function streak(){let n=0;const now=new Date();for(let i=0;i<365;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);if(rounds(d)>=1)n++;else if(i>0)break}return n}
+function syncMission(){const x=earned();const m=mission();for(const s of m){if(s.act!=='tick'&&s.k!=='turnin'){if(s.done&&!(s.k in x))award(s.k,s.pts);if(!s.done&&(s.k in x))award(s.k,0,false)}}const all=m.every(s=>s.done);if(all&&!('clean' in earned())){award('clean',25);setTimeout(()=>{toast('Clean sheet! Every save today. +25');confetti()},700)}if(!all&&('clean' in earned()))award('clean',0,false)}
+function flyPts(n){const f=document.createElement('div');f.className='fly';f.textContent='+'+n;document.body.appendChild(f);setTimeout(()=>f.remove(),1000)}
+const hwToday=()=>itemsFor(new Date()).find(x=>x.hw);
+function trainStats(){const t=list('train'),d=store.get(trainKey(),{});return {t,d,n:t.filter(x=>d[x.id]).length,mins:t.reduce((a,x)=>a+(+x.min||0),0)}}
+
+function sched(items,isToday){if(!items.length)return '<p class="empty">Nothing planned. Rest up.</p>';const n=new Date(),nm=n.getHours()*60+n.getMinutes();let out='',nowDone=!isToday,nextDone=!isToday;for(const it of items){const m=toMin(it.t);const past=isToday&&m!==null&&m<nm;if(!nowDone&&m!==null&&m>=nm){out+=`<li class="nowl">Now · ${esc(fmtNow(n))}</li>`;nowDone=true}const isNext=!nextDone&&!past&&m!==null;if(isNext)nextDone=true;out+=`<li class="${past?'done':''}${it.game?' game':''}${it.hw?' hwl':''}"><span class="t">${esc(it.t||'All day')}</span><span>${esc(it.x)}${it.game?'<span class="tag">Game</span>':''}${isNext?'<span class="tag nx">Next</span>':''}</span></li>`}if(!nowDone)out+=`<li class="nowl">Now · ${esc(fmtNow(n))}</li>`;return `<ul class="sched">${out}</ul>`}
+
+function heroHtml(){const now=new Date(),nu=nextUp(),g=games()[0],xp=xpTotal(),lv=level(xp),sk=streak();const pct=lv.to?Math.round(100*(xp-lv.from)/(lv.to-lv.from)):100;return `<header class="hero"><div class="in"><div class="hrow"><div><h1>Roman's game plan</h1><div class="date">${esc(DL[now.getDay()])}, ${esc(md(now))}</div></div><div class="streak" aria-label="${sk} day streak"><b>${sk}</b><span>day streak</span></div></div>${S.dream?`<div class="dline">Dream: ${esc(S.dream.replace(/^become an? /i,'').replace(/^./,c=>c.toUpperCase()))}</div>`:''}<div class="lvl"><div class="lvt"><b>${esc(lv.name)}</b><span>${xp} pts${lv.to?` · ${lv.to-xp} to ${esc(lv.next)}`:''}</span></div><div class="xpbar"><i style="width:${pct}%"></i></div></div>${tab==='today'&&!edit?`<div class="goal"><div class="kick">Next up${nu?' · '+esc(nu.d.toDateString()===now.toDateString()?'today':DN[nu.d.getDay()]+' '+md(nu.d))+' at '+esc(nu.t):''}</div><div class="next">${esc(nu?nu.x:'Free time')}</div><div class="cd" id="cd"></div></div>`:''}<div class="msg">${esc(S.note)}</div></div></header>`}
+
+function hwFirst(){const h=hwStats(),t=hwToday(),left=h.all.length-h.n;return `<section class="hwcard"><h2>Homework first</h2><p class="lead">${t?`Homework time today: <b>${esc(t.t)}</b>`:'No homework time set today.'}${isBreak(new Date())?' · Winter break':''}</p><div class="hwrow"><div><strong>${h.mins}</strong><span>min done today</span></div><div><strong>${h.all.length?left:'0'}</strong><span>${h.all.length?'missing to turn in':'missing on your list'}</span></div></div><div class="row"><button class="btn save" data-act="hwtimer" data-min="25">Start 25 min</button><button class="btn save" data-act="hwtimer" data-min="45">Start 45 min</button><button class="btn" data-tab="hw">My homework list</button></div></section>`}
+function sessionCard(){const now=new Date(),tm=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);const P=S.sessionPrep;if(!P)return '';const today=hasSession(now),tom=!today&&hasSession(tm);if(!today&&!tom)return '';const day=today?now:tm,k=ymd(day);const ev=S.events.find(e=>e[0]===k&&/keeper session/i.test(e[2]));const pk=store.get('pk'+k,{}),qa=store.get('qa'+k,{}),sn=store.get('sn'+k,{});const np=P.pack.filter((_,i)=>pk[i]).length,nq=P.questions.filter((_,i)=>qa[i]).length;
+return `<section class="sess"><div class="mk">${today?'Keeper session today':'Keeper session tomorrow'}</div><div class="mt">${esc(ev?ev[1]:'')} · Tigard High turf</div><p class="ms">${today?'Pack your bag, bring your questions, then write what you learned.':'Pack your bag tonight so tomorrow is easy.'}</p>
+<div class="sv-top"><strong>Bag packed: ${np} of ${P.pack.length}</strong><span>+10 when it's all in</span></div><div class="gbar"><i style="width:${Math.round(100*np/P.pack.length)}%"></i></div>
+<ul class="chk card">${P.pack.map((x,i)=>`<li><button class="${pk[i]?'on':''}" data-pk="${k}.${i}" aria-pressed="${!!pk[i]}"><span class="box"></span><span class="lbl">${esc(x)}</span></button></li>`).join('')}</ul>
+<details class="card qs"${today?' open':''}><summary>Questions for your coach (${nq} of ${P.questions.length} asked)</summary><ul class="chk">${P.questions.map((x,i)=>`<li><button class="${qa[i]?'on':''}" data-qa="${k}.${i}" aria-pressed="${!!qa[i]}"><span class="box"></span><span class="lbl">${esc(x)}</span></button></li>`).join('')}</ul></details>
+${today?`<div class="card snotes"><strong>After the session</strong>${[['w','What we worked on'],['g','What went well'],['h','What to practice at home']].map(([f,l])=>`<label for="sn-${k}-${f}">${l}</label><textarea id="sn-${k}-${f}" data-sn="${k}.${f}" placeholder="Write a few words">${esc(sn[f]||'')}</textarea>`).join('')}<div class="row"><button class="btn pri" data-act="snsave" data-sk="${k}">Save notes</button><button class="btn" data-act="sncopy" data-sk="${k}">Copy for Mom</button></div></div>`:''}</section>`}
+const vid=v=>'v'+hash(v.ref);
+function verseToday(){const V=S.verses||[];if(!V.length)return null;const n=new Date(),doy=Math.floor((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(n.getFullYear(),0,0))/86400000);const big=isPracticeDay(n)||S.events.some(e=>e[0]===ymd(n)&&/^game/i.test(e[2]));const pool=big?V.filter(v=>v.g):V;return {v:pool[doy%pool.length],game:big}}
+function verseCard(){const o=verseToday();if(!o)return '';const fav=store.get('favv',{}),read=!!store.get('vr'+dayKey(),0),id=vid(o.v);return `<section class="verse"><div class="mk">${o.game?'Game-day verse':'Verse of the day'}</div><blockquote>${esc(o.v.text)}</blockquote><div class="vref">${esc(o.v.ref)}</div><div class="row"><button class="btn ${read?'':'pri'}" data-act="vread"${read?' disabled':''}>${read?'Read today':'I read it · +3'}</button><button class="btn" data-fav="${id}" aria-pressed="${!!fav[id]}">${fav[id]?'Saved to My verses':'Save it'}</button></div></section>`}
+function favView(){const fav=store.get('favv',{});const L=(S.verses||[]).filter(v=>fav[vid(v)]);return `<h2>My verses</h2><p class="sub">Verses you saved from Today. From the ${esc(S.bibleName||'Bible')}.</p>${L.length?L.map(v=>`<div class="card fv"><blockquote>${esc(v.text)}</blockquote><div class="vref">${esc(v.ref)}</div><button class="btn" data-fav="${vid(v)}">Remove</button></div>`).join(''):'<p class="empty card">Tap Save it on a verse you like and it shows up here.</p>'}`}
+function todayView(){const m=mission(),n=m.filter(s=>s.done).length,nx=(new Date().getHours()>=12&&m.find(s=>!s.done&&s.k!=='shower'))||m.find(s=>!s.done),t=hwToday();
+const nets=m.map(s=>`<i class="${s.done?'on':''}"></i>`).join('');
+return `<section class="move">${nx?`<div class="mk">Your next move</div><div class="mt">${esc(nx.t)}</div><p class="ms">${esc(nx.sub)} · <b>+${nx.pts} pts</b></p><button class="mega" data-mv2="${nx.k}">${esc(nx.btn)}</button>`:`<div class="mk">Today</div><div class="mt">Clean sheet!</div><p class="ms">Every save made today. Come back tomorrow to keep your streak going.</p>`}</section>
+${sessionCard()}${verseCard()}<div class="saves"><div class="sv-top"><strong>Saves today: ${n} of ${m.length}</strong><span>${t?`Homework time ${esc(t.t)}`:''}</span></div><div class="nets">${nets}</div></div>
+<ul class="mlist">${m.map(s=>`<li><button class="${s.done?'on':''}" data-mv2="${s.k}" aria-pressed="${s.done}"><span class="box"></span><span class="lbl">${esc(s.t)}</span><span class="pts">+${s.pts}</span></button></li>`).join('')}</ul>
+${(()=>{const g=bigStats().find(g=>g.n<g.steps.length);if(!g)return '';const st=g.steps.find(x=>!g.d[x.id]);return `<button class="bignext" data-tab="goals"><span class="mk">${S.dream?'Next step on your road to pro':'Next step to your big goal'}</span><strong>${esc(st.text)}</strong><span class="sub">${esc(g.title)} · ${g.n} of ${g.steps.length} steps</span><span class="gbar"><i style="width:${Math.round(100*g.n/g.steps.length)}%"></i></span></button>`})()}
+<details class="card sch"><summary>Today's schedule</summary>${sched(itemsFor(new Date()),true)}</details>
+<p class="note chores">${svg('list')}<span>Chores are in your Reminders app.</span></p>`}
+
+function hwView(){const {all,d,n,mins}=hwStats();const groups=[];for(const x of all){let g=groups.find(y=>y.cls===x.cls);if(!g)groups.push(g={cls:x.cls,items:[]});g.items.push(x)}const sd=store.get('hwsteps',{});return `<h2>Homework</h2><p class="sub">Homework comes first. Each one you turn in is +20 pts.</p><div class="card"><div class="ring">${ringSvg(n,all.length)}<p><strong>${n} of ${all.length} turned in</strong><br><span class="sub">${all.length&&n===all.length?'All caught up. Huge!':'Tap one when it is turned in.'}</span></p></div><ul class="chk">${groups.map(g=>`<li class="hwg"><span>${esc(g.cls||'Other')}</span><span>${g.items.filter(x=>!d[x.id]).length} left</span></li>`+g.items.map(x=>`<li class="hwi"><button class="${d[x.id]?'on':''}" data-hw="${esc(x.id)}" aria-pressed="${!!d[x.id]}"><span class="box"></span><span class="lbl">${esc(x.what)}${x.due?`<span class="when"> · due ${esc(x.due)}</span>`:''}${x.steps&&x.steps.length?`<span class="when"> · ${x.steps.filter(y=>sd[y.id]).length} of ${x.steps.length} parts</span>`:''}</span></button>${x.own?`<button class="ic del" data-rmhw="${esc(x.id)}" aria-label="Remove ${esc(x.what)}">${svg('x')}</button>`:''}</li>`+(x.steps&&x.steps.length&&!d[x.id]?x.steps.map(y=>`<li class="hws"><button class="${sd[y.id]?'on':''}" data-hws="${esc(y.id)}" aria-pressed="${!!sd[y.id]}"><span class="box"></span><span class="lbl">${esc(y.text)} <span class="pts">+5</span></span></button></li>`).join(''):'')).join('')).join('')||'<li><p class="empty">No missing assignments on your list yet. Mom will add them here, and you can add your own below.</p></li>'}</ul></div>
+<h2>Add an assignment</h2><div class="card addhw"><div class="two"><div><label for="hwc">Class</label><input id="hwc" placeholder="Math" autocomplete="off"></div><div><label for="hwd">Due</label><input id="hwd" placeholder="Mon" autocomplete="off"></div></div><label for="hwa">Assignment</label><input id="hwa" placeholder="Worksheet 4.2" autocomplete="off"><button class="btn pri" data-act="addhw" style="margin-top:12px">Add to my list</button></div>
+<h2>Homework rounds</h2><p class="sub">${HWR} minutes of focus, then a ${BRK} minute break. ${rounds()} round${rounds()===1?'':'s'} and ${mins} min done today.</p><button class="mega" data-act="hwtimer" data-min="${HWR}">Start a ${HWR} min round</button><div class="row"><button class="btn" data-act="copy" data-w="hw">Copy for Mom</button></div>${copyBox()}`}
+function weekView(){const now=new Date(),base=new Date(now.getFullYear(),now.getMonth(),now.getDate());const days=[...Array(7)].map((_,i)=>new Date(base.getFullYear(),base.getMonth(),base.getDate()+i));const d=days[selDay];const gs=games();return `<h2>This week</h2><p class="sub">Tap a day to see the plan.</p><div class="days">${days.map((x,i)=>{const hasG=S.events.some(e=>e[0]===ymd(x)&&/^game/i.test(e[2]));return `<button class="${i===selDay?'sel':''}" data-day="${i}" aria-pressed="${i===selDay}"><span>${i===0?'Today':DN[x.getDay()]}</span><b>${x.getDate()}</b><i class="${hasG?'':'no'}"></i></button>`}).join('')}</div><div class="dayname">${esc(DL[d.getDay()])}, ${esc(md(d))}${isBreak(d)?' <span class="tag nx">Winter break</span>':''}</div><div class="card">${sched(itemsFor(d),selDay===0)}</div><h2>Games coming up</h2>${gs.length?`<div class="games">${gs.map(g=>{const gd=parseD(g[0]);const n=Math.round((gd-base)/86400000);return `<div class="card gm"><b>${esc(DN[gd.getDay()]+' '+md(gd))}</b><span>${esc(g[1])} · in ${n} day${n===1?'':'s'}</span><div>${esc(g[2].replace(/^game:\s*/i,''))}</div></div>`}).join('')}</div>`:'<p class="empty card">No games on the calendar yet.</p>'}`}
+
+const banner=w=>momChanged(w)?`<div class="banner"><p>Mom changed your ${w==='big'?'big goals':w==='goals'?'goals':'training'}.</p><span class="sub">You have your own version saved on this phone.</span><div class="row"><button class="btn pri" data-act="usemom" data-w="${w}">Use Mom's new one</button><button class="btn" data-act="keep" data-w="${w}">Keep mine</button></div></div>`:'';
+const copyBox=()=>copyText?`<textarea class="copybox" id="copybox" readonly aria-label="Text to send Mom">${esc(copyText)}</textarea><p class="note">Copying didn't work, so press and hold the text above, tap Select All, then Copy.</p>`:'';
+
+function bigView(){const b=bigStats();const tot=b.reduce((a,g)=>a+g.steps.length,0),dn=b.reduce((a,g)=>a+g.n,0);return `${S.dream?`<section class="dream"><div class="mk">My dream</div><div class="mt">${esc(S.dream)}</div><p class="ms">Every goal below is a step on your road to pro.</p><div class="dbar"><i style="width:${tot?Math.round(100*dn/tot):0}%"></i></div><p class="ms"><b>${dn} of ${tot}</b> road-to-pro steps done</p></section>`:''}<h2>My big goals</h2><p class="sub">Every step is +10 pts. Finish a whole goal for +50.</p>${banner('big')}${b.map(g=>{const done=g.n===g.steps.length&&g.steps.length;return `<div class="card bg${done?' won':''}"><div class="bgh"><strong>${esc(g.title)}</strong><span>${g.n}/${g.steps.length}</span></div><div class="gbar"><i style="width:${g.steps.length?Math.round(100*g.n/g.steps.length):0}%"></i></div><ul class="chk">${g.steps.map(x=>`<li><button class="${g.d[x.id]?'on':''}" data-bs="${esc(x.id)}" data-g="${esc(g.id)}" aria-pressed="${!!g.d[x.id]}"><span class="box"></span><span class="lbl">${esc(x.text)}</span></button></li>`).join('')}</ul>${done?'<p class="wonl">Goal complete. Set a new one!</p>':''}</div>`}).join('')||'<p class="empty card">No big goals yet. Tap Edit big goals to add one.</p>'}<div class="row"><button class="btn pri" data-act="edit" data-w="big">Edit big goals</button></div>`}
+function editBig(){return `<h2>Edit big goals</h2><p class="sub">A big goal is something to reach in a few months. Steps are the small wins that get you there.</p>${draft.map((g,i)=>`<div class="card ed1"><label for="bt${i}">Big goal ${i+1}</label><input id="bt${i}" data-f="${i}.title" value="${esc(g.title)}" placeholder="What do you want to reach?"><div class="stp">${g.steps.map((x,j)=>`<div class="srow"><input id="bs${i}_${j}" data-f="${i}.steps.${j}.text" value="${esc(x.text)}" placeholder="A step to get there" aria-label="Step ${j+1}"><button class="ic del" data-rms="${i}.${j}" aria-label="Remove step">${svg('x')}</button></div>`).join('')}</div><div class="row"><button class="btn" data-adds="${i}">Add a step</button><button class="btn" data-rm="${i}">Remove goal</button></div></div>`).join('')}<div class="row"><button class="btn" data-act="add">Add a big goal</button></div>${saveRow('big')}`}
+function goalsView(){if(edit==='big')return editBig();if(edit==='goals')return editGoals();return bigView()+goalsWeek()+favView()}
+function goalsWeek(){const {g,d,n}=goalStats();const hist=store.get('ghist',{}),hw=Object.keys(hist).length;return `<h2>This week's goals</h2><p class="sub">Tap a goal when you hit it. They reset every Sunday.</p>${banner('goals')}<div class="card"><div class="ring">${ringSvg(n,g.length)}<p><strong>${n} of ${g.length} goals</strong><br><span class="sub">${n===g.length&&g.length?'Every goal hit. Clean sheet!':hw?`${hw} week${hw===1?'':'s'} with every goal hit`:'Hit them all for a clean sheet.'}</span></p></div><ul class="chk">${g.map(x=>`<li><button class="${d[x.id]?'on':''}" data-k="${weekKey()}" data-id="${esc(x.id)}" aria-pressed="${!!d[x.id]}"><span class="box"></span><span class="lbl">${esc(x.text)}</span></button></li>`).join('')||'<li><p class="empty">No goals yet. Tap Edit my goals to add one.</p></li>'}</ul></div><div class="row"><button class="btn pri" data-act="edit" data-w="goals">Edit week goals</button><button class="btn" data-act="copy" data-w="goals">Copy for Mom</button></div>${copyBox()}`}
+
+const IDEAS=['Save 5 shots in a row at practice','Talk to my defenders the whole game','50 wall catches with no drops','Stretch every night this week','Practice my goal kicks 3 times'];
+function editGoals(){return `<h2>Edit my goals</h2><p class="sub">Change, add or remove goals. Save keeps them on this phone.</p><div class="card"><ul class="ed">${draft.map((x,i)=>`<li><label for="g${i}">Goal ${i+1}</label><input id="g${i}" data-f="${i}.text" value="${esc(x.text)}" placeholder="What do you want to do this week?" enterkeyhint="done"><div class="acts">${mv(i)}</div></li>`).join('')||'<li><p class="empty">No goals. Add one below.</p></li>'}</ul></div><div class="row"><button class="btn" data-act="add">Add a goal</button></div><p class="note">Ideas, tap to add:</p><div class="chips">${IDEAS.filter(t=>!draft.some(x=>x.text===t)).map(t=>`<button data-idea="${esc(t)}">${esc(t)}</button>`).join('')}</div>${saveRow('goals')}`}
+
+function woPlanView(){const now=new Date(),base=new Date(now.getFullYear(),now.getMonth(),now.getDate());const w=woFor(now),done=!!store.get('wo'+dayKey(),0);const days=[...Array(7)].map((_,i)=>new Date(base.getFullYear(),base.getMonth(),base.getDate()+i));return `<h2>Workout plan</h2><p class="sub">On days with no team practice. Homework first, then your workout.</p>${w?`<div class="card wocard"><div class="mk">Today${done?' · done':''}</div><strong>${esc(w.name)}</strong><span class="sub">About ${w.mins} min · ${w.blocks.map(b=>esc(b[0])).join(', ')}</span>${done?'':`<button class="mega" data-act="wostart">Start workout</button>`}</div>`:`<div class="card wocard"><strong>${hasSession(now)?'Keeper session today':isPracticeDay(now)?'Team practice today':'No workout today'}</strong><span class="sub">${isPracticeDay(now)?'Training is your workout today. Rest your legs before you go.':'Rest up.'}</span></div>`}<ul class="woweek">${days.map((x,i)=>{const ww=woFor(x);return `<li class="${i===0?'tod':''}"><b>${i===0?'Today':DN[x.getDay()]+' '+x.getDate()}</b><span>${hasSession(x)?'Keeper session':isPracticeDay(x)?'Team practice':ww?esc(ww.name):'Rest'}</span></li>`}).join('')}</ul><p class="note">Use light weights and good form. Heavy barbell lifts only with an adult or coach.</p>`}
+function trainView(){if(edit==='train')return editTrain();const {t,d,n,mins}=trainStats();const left=t.filter(x=>!d[x.id]).length;return woPlanView()+`<h2>Keeper training</h2><p class="sub">About ${mins} minutes at home. Run them all, or start one drill.</p>${banner('train')}${t.length?`<button class="big" data-act="workout">${left?(n?`Keep going · ${left} drill${left===1?'':'s'} left`:'Start workout'):'Do it again'}</button>`:''}<div class="card"><div class="ring">${ringSvg(n,t.length)}<p><strong>${n} of ${t.length} drills</strong><br><span class="sub">${n===t.length&&t.length?'All done today. Strong work.':'Done today'}</span></p></div>${t.map(x=>`<div class="drill"><button class="box${d[x.id]?' on':''}" data-tk="${esc(x.id)}" aria-pressed="${!!d[x.id]}" aria-label="Mark ${esc(x.name)} done"></button><strong>${esc(x.name)} <span class="when">${esc(x.min)} min</span></strong><button class="go" data-drill="${esc(x.id)}">Start</button><p>${esc(x.how)}</p></div>`).join('')||'<p class="empty">No drills yet. Tap Edit my training to add one.</p>'}</div><div class="row"><button class="btn pri" data-act="edit" data-w="train">Edit my training</button><button class="btn" data-act="copy" data-w="train">Copy for Mom</button></div>${copyBox()}`}
+
+function editTrain(){return `<h2>Edit my training</h2><p class="sub">Change drills, minutes or how to do them. Save keeps them on this phone.</p><div class="card"><ul class="ed">${draft.map((x,i)=>`<li><div class="two"><div><label for="n${i}">Drill</label><input id="n${i}" data-f="${i}.name" value="${esc(x.name)}" placeholder="Drill name"></div><div><label for="m${i}">Minutes</label><input id="m${i}" data-f="${i}.min" type="number" inputmode="numeric" min="1" max="90" value="${esc(x.min)}"></div></div><label for="h${i}">How to do it</label><textarea id="h${i}" data-f="${i}.how" placeholder="Steps or tips">${esc(x.how)}</textarea><div class="acts">${mv(i)}</div></li>`).join('')||'<li><p class="empty">No drills. Add one below.</p></li>'}</ul></div><div class="row"><button class="btn" data-act="add">Add a drill</button></div>${saveRow('train')}`}
+
+const mv=i=>`<button class="ic" data-mv="${i}" data-d="-1" aria-label="Move up"${i===0?' disabled':''}>${svg('up')}</button><button class="ic" data-mv="${i}" data-d="1" aria-label="Move down"${i===draft.length-1?' disabled':''}>${svg('down')}</button><button class="ic del" data-rm="${i}" aria-label="Remove">${svg('del')}</button>`;
+const saveRow=w=>`<div class="row"><button class="btn save" data-act="save">Save</button><button class="btn" data-act="cancel">Cancel</button></div>${mine(w)?`<p class="note">Want Mom's list back? <button class="btn" data-act="usemom" data-w="${w}" style="margin-top:8px">Go back to Mom's ${w==='big'?'big goals':w==='goals'?'goals':'training'}</button></p>`:''}`;
+
+function sheetHtml(){if(!timer)return '';const x=timer.items[timer.i];if(!x){timer=null;return ''}const hw=timer.kind==='hw';return `<div class="sheet" role="dialog" aria-label="Timer"><div class="top"><span>${timer.kind==='wo'?`Workout ${timer.i+1} of ${timer.items.length}`:timer.kind==='brk'?'Break':hw?'Homework round · phone down':timer.items.length>1?`Drill ${timer.i+1} of ${timer.items.length}`:'Drill'}</span><span>${esc(x.min)} min</span></div><h3>${esc(x.name)}</h3>${timer.kind==='wo'&&x.how?`<p class="how">${esc(x.how)}</p>`:''}<div class="tring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(127,127,127,.35)" stroke-width="10"/><circle id="tb" cx="60" cy="60" r="52" fill="none" stroke="${timer.kind==='brk'?'#4fc38a':'#ff6a1a'}" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0" transform="rotate(-90 60 60)"/></svg><div class="clock" id="tt" aria-live="off"></div></div><div class="row"><button class="main" data-act="pause">${timer.paused?'Resume':'Pause'}</button><button data-act="plus">+30 sec</button><button data-act="skip">${timer.kind==='brk'?'Skip break':timer.i<timer.items.length-1?'Next':'Done'}</button><button data-act="stop">Stop</button></div></div>`}
+
+function render(){const v=({today:todayView,hw:hwView,week:weekView,goals:goalsView,train:trainView}[tab]||todayView)();app.innerHTML=heroHtml()+`<main class="wrap">${v}<p class="foot">Schedule updated by Mom ${esc(S.updated)}${S.verses?` · Bible verses from the ${esc(S.bibleName||'')}`:''}</p></main><nav>${TABS.map(([k,l])=>`<button class="${k===tab?'sel':''}" data-tab="${k}" aria-current="${k===tab?'page':'false'}">${svg(k)}${l}</button>`).join('')}</nav>`+sheetHtml();tick();drawTimer()}
+
+function tick(){const el=document.getElementById('cd');if(!el)return;const nu=nextUp();if(!nu){el.innerHTML='';return}let s=Math.max(0,Math.floor((nu.at-new Date())/1000));const d=Math.floor(s/86400);s-=d*86400;const h=Math.floor(s/3600);s-=h*3600;const m=Math.floor(s/60);const parts=d?[[d,'days'],[h,'hrs'],[m,'min']]:[[h,'hrs'],[m,'min'],[s%60,'sec']];el.innerHTML=parts.map(([v,l])=>`<b>${String(v).padStart(2,'0')}<small>${l}</small></b>`).join('')}
+
+const left=()=>timer.paused?timer.left:Math.max(0,timer.end-Date.now());
+function drawTimer(){if(!timer)return;const el=document.getElementById('tt'),bar=document.getElementById('tb');const ms=left(),s=Math.ceil(ms/1000);if(el)el.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(bar)bar.setAttribute('stroke-dashoffset',String(326.7*(1-ms/timer.total)));if(!timer.paused&&ms<=0){beep();finishDrill()}}
+function startTimer(items,kind='train'){items=items.filter(Boolean);if(!items.length)return;const total=(+items[0].min||5)*60000;timer={items,kind,i:0,end:Date.now()+total,total,paused:false,left:total};unlockAudio();keepAwake(true);render()}
+function startWorkout(){const w=woFor(new Date());if(!w)return;startTimer(w.blocks.map((b,i)=>({id:'w'+i,name:b[0],min:+b[1]||3,how:b[2]})),'wo')}
+const trainItems=ids=>ids.map(id=>list('train').find(y=>y.id===id));
+function logHw(){if(!timer||timer.kind!=='hw')return 0;const m=Math.round((timer.total-left())/60000);if(m>0){const k='hm'+ymd(new Date());store.set(k,(+store.get(k,0)||0)+m)}return m}
+function finishDrill(){if(timer.kind==='wo'){if(timer.i<timer.items.length-1){timer.i++;const x=timer.items[timer.i];const total=(+x.min||3)*60000;Object.assign(timer,{end:Date.now()+total,total,left:total,paused:false});render();return}store.set('wo'+dayKey(),1);syncMission();timer=null;keepAwake(false);render();toast('Workout done. Strong work!');confetti();return}if(timer.kind==='brk'){timer=null;keepAwake(false);render();toast('Break over. Ready for the next round?');return}if(timer.kind==='hw'){const m=logHw();const full=m>=HWR-5;if(full){store.set('hr'+dayKey(),rounds()+1)}syncMission();timer=null;if(full){confetti();toast(`Round done! ${m} min of focus.`);startTimer([{id:'brk',name:'Break: stretch, get water',min:BRK}],'brk');return}keepAwake(false);render();toast(m?`${m} min logged. Finish a full round to make a save.`:'Timer stopped.');return}const id=timer.items[timer.i].id,k=trainKey(),d=store.get(k,{});d[id]=1;store.set(k,d);syncMission();if(timer.i<timer.items.length-1){timer.i++;const x=timer.items[timer.i];const total=(+x.min||5)*60000;Object.assign(timer,{end:Date.now()+total,total,left:total,paused:false});render()}else{const all=list('train').every(y=>d[y.id]);timer=null;keepAwake(false);render();toast(all?'Workout done. Strong work!':'Drill done.');if(all)confetti()}}
+function unlockAudio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}}
+function beep(){try{if(!actx)return;[0,.25,.5].forEach(o=>{const g=actx.createGain(),os=actx.createOscillator();os.frequency.value=880;g.gain.value=.2;os.connect(g);g.connect(actx.destination);os.start(actx.currentTime+o);os.stop(actx.currentTime+o+.15)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+async function keepAwake(on){try{if(on&&!lock&&navigator.wakeLock)lock=await navigator.wakeLock.request('screen');if(!on&&lock){await lock.release();lock=null}}catch(e){}}
+
+function toast(m){clearTimeout(toastT);document.querySelector('.toast')?.remove();const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);toastT=setTimeout(()=>t.remove(),2600)}
+function confetti(){const c=document.createElement('div');c.className='conf';const cols=['#ff6a1a','#14733c','#f6fbf7','#ffd23f'];c.innerHTML=[...Array(28)].map((_,i)=>`<i style="background:${cols[i%4]};--x:${Math.round(Math.cos(i)*160*(0.6+Math.random()*0.6))}px;--y:${Math.round(Math.sin(i)*220*(0.6+Math.random()*0.6))}px"></i>`).join('');document.body.appendChild(c);setTimeout(()=>c.remove(),1300)}
+
+function copyFor(w){const lines=w==='hw'?(()=>{const {all,d,mins}=hwStats();return ["Roman's homework:",`${rounds()} homework round${rounds()===1?'':'s'} and ${mins} min today. ${streak()}-day streak. ${xpTotal()} pts (${level(xpTotal()).name}).`,...all.map(x=>`${d[x.id]?'[turned in] ':'- '}${x.cls}${x.cls&&x.what?': ':''}${x.what}${x.due?' (due '+x.due+')':''}`)]})():w==='goals'?(()=>{const {g,d}=goalStats();return [...(S.dream?["Roman's dream: "+S.dream,'']:[]),"Roman's big goals:",...bigStats().flatMap(b=>[`${b.title} (${b.n} of ${b.steps.length} steps)`,...b.steps.map(x=>`  ${b.d[x.id]?'[done] ':'- '}${x.text}`)]),'',"This week:",...g.map(x=>`${d[x.id]?'[done] ':'- '}${x.text}`)]})():(()=>{const {t,d}=trainStats();return ["Roman's training:",`Workout today: ${store.get('wo'+dayKey(),0)?'done':(woFor(new Date())?'not yet':'none planned')}`,...t.map(x=>`${d[x.id]?'[done today] ':'- '}${x.name}, ${x.min} min: ${x.how}`)]})();const text=lines.join('\n');const ok=()=>{copyText=null;render();toast('Copied. Paste it in a text to Mom.')};const fail=()=>{copyText=text;render();const b=document.getElementById('copybox');b&&b.select()};try{navigator.clipboard.writeText(text).then(ok,fail)}catch(e){fail()}}
+
+function newId(){return 'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+function saveEdit(){const w=edit;let items=draft.map(x=>w==='big'?{id:x.id,title:String(x.title||'').trim(),steps:(x.steps||[]).map(y=>({id:y.id,text:String(y.text||'').trim()})).filter(y=>y.text)}:w==='goals'?{id:x.id,text:String(x.text||'').trim()}:{id:x.id,name:String(x.name||'').trim(),min:Math.min(90,Math.max(1,Math.round(+x.min)||5)),how:String(x.how||'').trim()}).filter(x=>w==='big'?x.title:w==='goals'?x.text:x.name);store.set(KEY[w],{base:BASE[w],items});edit=null;draft=null;render();scrollTo(0,0);toast('Saved on this phone.')}
+
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.act;
+if(b.dataset.tab){if(edit&&b.dataset.tab!==tab){edit=null;draft=null}tab=b.dataset.tab;copyText=null;store.set('tab',tab);render();scrollTo(0,0);return}
+if(b.dataset.day){selDay=+b.dataset.day;render();return}
+if(b.dataset.k){const k=b.dataset.k,id=b.dataset.id,d=store.get(k,{});d[id]=d[id]?0:1;store.set(k,d);const g=list('goals');const all=g.length&&g.every(x=>d[x.id]);const h=store.get('ghist',{});if(all)h[k]=1;else delete h[k];store.set('ghist',h);award('g-'+id,5,!!d[id]);render();if(all&&d[id])confetti();return}
+if(b.dataset.tk){const k=trainKey(),d=store.get(k,{}),id=b.dataset.tk;d[id]=d[id]?0:1;store.set(k,d);syncMission();render();if(d[id]&&list('train').every(y=>d[y.id]))confetti();return}
+if(b.dataset.drill){startTimer(trainItems([b.dataset.drill]));return}
+if(b.dataset.mv2){const s=mission().find(y=>y.k===b.dataset.mv2);if(!s)return;if(s.act==='tick'){award(s.k,s.pts,!s.done);syncMission();render();if(!s.done)toast(s.k==='chal'?'Challenge done!':s.k==='vit'?'Vitamins done. +5':'Nice. +'+s.pts);return}if(s.done&&s.act!=='tab'){toast('Already saved today.');return}if(s.act==='hw'){startTimer([{id:'hw',name:'Homework round',min:HWR}],'hw');return}if(s.act==='tab'){tab=s.tab;store.set('tab',tab);render();scrollTo(0,0);return}if(s.act==='wo'){startWorkout();return}if(s.act==='drill'){const t=list('train'),d=store.get(trainKey(),{});const x=t.find(y=>!d[y.id])||t[0];if(x)startTimer([x]);else{tab='train';render()}return}return}
+if(b.dataset.hw){const d=store.get('hwdone',{}),id=b.dataset.hw;d[id]=d[id]?0:1;store.set('hwdone',d);const ti=store.get('ti'+dayKey(),{});if(d[id])ti[id]=1;else delete ti[id];store.set('ti'+dayKey(),ti);const tp=store.get('tip',{});if(d[id]&&!tp[id]){tp[id]=1;store.set('tip',tp);award('a-'+id,20)}if(Object.keys(ti).length)award('turnin',0);syncMission();render();if(d[id]){const h=hwStats();toast(h.n===h.all.length?'Every assignment turned in!':'Turned in. Keep going!');confetti()}return}
+if(b.dataset.hws){const sd=store.get('hwsteps',{}),id=b.dataset.hws;sd[id]=sd[id]?0:1;store.set('hwsteps',sd);awardOnce('hs-'+id,5,!!sd[id]);render();if(sd[id])toast('Part done. +5');return}
+if(b.dataset.rmhw){store.set('myHw',store.get('myHw',[]).filter(x=>x.id!==b.dataset.rmhw));render();return}
+if(a==='snsave'||a==='sncopy'){const k=b.dataset.sk,sn=store.get('sn'+k,{});if(a==='snsave'){const any=Object.values(sn).some(v=>String(v).trim());if(any)awardOnce('notes-'+k,10,true);toast(any?'Notes saved on this phone.':'Write a few words first.');return}copyText=null;const text=["Roman's keeper session "+k+":","Worked on: "+(sn.w||''),"Went well: "+(sn.g||''),"Practice at home: "+(sn.h||'')].join('\n');try{navigator.clipboard.writeText(text).then(()=>toast('Copied. Paste it in a text to Mom.'),()=>toast('Copy did not work. Press and hold the notes to copy them.'))}catch(e){toast('Copy did not work. Press and hold the notes to copy them.')}return}
+if(a==='vread'){store.set('vr'+dayKey(),1);awardOnce('vr-'+dayKey(),3,true);render();toast('Amen. +3');return}
+if(a==='wostart'){startWorkout();return}
+if(a==='hwtimer'){startTimer([{id:'hw',name:'Homework',min:+b.dataset.min||25}],'hw');return}
+if(a==='addhw'){const v=i=>document.getElementById(i).value.trim();const what=v('hwa'),cls=v('hwc'),due=v('hwd');if(!what&&!cls){document.getElementById('hwa').focus();return}const own=store.get('myHw',[]);own.push({id:newId(),cls,what,due});store.set('myHw',own);render();toast('Added to your homework list.');return}
+if(b.dataset.bs){const d=store.get('bigdone',{}),id=b.dataset.bs;d[id]=d[id]?0:1;store.set('bigdone',d);awardOnce('bs-'+id,10,!!d[id]);const g=bigStats().find(x=>x.id===b.dataset.g);const won=g&&g.n===g.steps.length;awardOnce('bw-'+b.dataset.g,50,!!won);render();if(won&&d[id]){toast('Big goal complete! +50');confetti()}else if(d[id])toast('Step done. +10');return}
+if(b.dataset.adds){draft[+b.dataset.adds].steps.push({id:newId(),text:''});render();document.getElementById(`bs${b.dataset.adds}_${draft[+b.dataset.adds].steps.length-1}`)?.focus();return}
+if(b.dataset.rms){const [i,j]=b.dataset.rms.split('.').map(Number);draft[i].steps.splice(j,1);render();return}
+if(b.dataset.pk||b.dataset.qa){const pkm=!!b.dataset.pk;const [k,i]=(b.dataset.pk||b.dataset.qa).split('.');const key=(pkm?'pk':'qa')+k;const d=store.get(key,{});d[i]=d[i]?0:1;store.set(key,d);if(pkm){const all=S.sessionPrep.pack.every((_,j)=>d[j]);awardOnce('pack-'+k,10,all);render();if(all&&d[i]){toast('Bag packed! +10');confetti()}}else{awardOnce('q-'+k+'-'+i,2,!!d[i]);render()}return}
+if(b.dataset.fav){const f=store.get('favv',{}),id=b.dataset.fav;if(f[id])delete f[id];else f[id]=1;store.set('favv',f);render();if(f[id])toast('Saved to My verses on the Goals tab.');return}
+if(b.dataset.idea){draft.push({id:newId(),text:b.dataset.idea});render();return}
+if(b.dataset.mv){const i=+b.dataset.mv,j=i+ +b.dataset.d;if(j<0||j>=draft.length)return;[draft[i],draft[j]]=[draft[j],draft[i]];render();document.querySelector(`[data-mv="${j}"][data-d="${b.dataset.d}"]`)?.focus();return}
+if(b.dataset.rm){draft.splice(+b.dataset.rm,1);render();return}
+if(a==='workout'){const d=store.get(trainKey(),{});const t=list('train');let q=t.filter(x=>!d[x.id]).map(x=>x.id);if(!q.length){store.set(trainKey(),{});q=t.map(x=>x.id)}startTimer(trainItems(q));return}
+if(a==='edit'){edit=b.dataset.w;copyText=null;draft=JSON.parse(JSON.stringify(list(edit)));render();scrollTo(0,0);return}
+if(a==='add'){draft.push(edit==='big'?{id:newId(),title:'',steps:[{id:newId(),text:''}]}:edit==='goals'?{id:newId(),text:''}:{id:newId(),name:'',min:5,how:''});render();const ins=document.querySelectorAll('.ed input');ins.length&&ins[edit==='goals'?ins.length-1:ins.length-2].focus();return}
+if(a==='save'){saveEdit();return}
+if(a==='cancel'){edit=null;draft=null;render();scrollTo(0,0);return}
+if(a==='usemom'){store.del(KEY[b.dataset.w]);edit=null;draft=null;render();toast("Back to Mom's list.");return}
+if(a==='keep'){const m=mine(b.dataset.w);if(m){m.base=BASE[b.dataset.w];store.set(KEY[b.dataset.w],m)}render();return}
+if(a==='copy'){copyFor(b.dataset.w);return}
+if(a==='pause'&&timer){if(timer.paused){timer.end=Date.now()+timer.left;timer.paused=false}else{timer.left=left();timer.paused=true}render();return}
+if(a==='plus'&&timer){if(timer.paused)timer.left+=30000;else timer.end+=30000;timer.total+=30000;drawTimer();return}
+if(a==='skip'&&timer){finishDrill();return}
+if(a==='stop'){const wasHw=timer&&timer.kind==='hw';const m=logHw();if(wasHw&&m>=HWR-5){store.set('hr'+dayKey(),rounds()+1);syncMission()}if(m)toast(`${m} min of homework logged.`);timer=null;keepAwake(false);render();return}
+});
+app.addEventListener('input',e=>{const sn=e.target.dataset.sn;if(sn){const [k,f]=sn.split('.');const o=store.get('sn'+k,{});o[f]=e.target.value;store.set('sn'+k,o);return}const f=e.target.dataset.f;if(!f||!draft)return;const p=f.split('.');let o=draft;for(let i=0;i<p.length-1;i++){o=o?.[p[i]];if(o==null)return}o[p[p.length-1]]=e.target.value});
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&edit==='goals'){e.preventDefault();e.target.blur()}});
+
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({tab,edit,draft}));
+const start=d=>{if(d&&d.edit&&Array.isArray(d.draft)&&KEY[d.edit]){edit=d.edit;draft=d.draft;tab=d.edit==='big'?'goals':d.edit}render();setInterval(()=>{tick();drawTimer()},1000)};
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body></html>
