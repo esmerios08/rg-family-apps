@@ -599,7 +599,7 @@ function vToday(){const d=new Date(),k=ymd(d),r=dayRec(k),L=items(d),t=total(),m
  return `${isSchool(d)?packetCard(d):''}${hwCard}${sq}
  <h2>My list today</h2><p class="sub">${done} of ${L.length} done · ${r.pts} point${r.pts===1?"":"s"} today</p>
  <div class="card"><ul class="chk">${L.map((i,n)=>`<li style="--c:var(--k${n%6});--ct:var(--t${n%6})"><button class="${r.done[i.id]?'on':''}" data-a="tick" data-id="${i.id}" aria-pressed="${!!r.done[i.id]}"><span class="box"></span><span class="lbl">${esc(i.t)}<small>${esc(i.s)}</small></span><span class="pts">+${i.p}</span></button></li>`).join('')}</ul></div>
- <p class="note">Your chores, like making your bed and cleaning your room, are in your Reminders app.</p>
+ <p class="note">Your chores, like making your bed and cleaning your room, including vacuuming, are in your Reminders app.</p>
  <div class="verse"><q>${esc(v[0])}</q><div class="ref">${esc(v[1])}</div><p class="kid">${esc(v[2])}</p></div>
  <h2>My schedule</h2>
  <div class="card"><div class="days" style="padding-top:10px">${week.map(x=>`<button class="${ymd(x)===ymd(sd)?'sel':''}" data-a="day" data-d="${ymd(x)}"><b>${x.getDate()}</b><span>${DN[x.getDay()]}</span></button>`).join('')}</div>
