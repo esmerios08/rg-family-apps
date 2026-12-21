@@ -281,7 +281,7 @@ nav button.sel[data-t=today]{background:#1f78c8}nav button.sel[data-t=learn]{bac
 <script>
 {
 let GCAL={events:[]};try{GCAL=JSON.parse(document.getElementById('gcal').textContent)}catch(e){}
-const CFG={updated:'Dec 19, 2026',breakStart:'2026-12-19',schoolBack:'2027-01-04',communion:'2027-05-15',christmas:'2026-12-25',
+const CFG={momPhone:'',updated:'Dec 19, 2026',breakStart:'2026-12-19',schoolBack:'2027-01-04',communion:'2027-05-15',christmas:'2026-12-25',
  soccerAsk:['2026-12-24','2026-12-31'],
  special:{'2026-12-24':'Christmas Eve with family','2026-12-25':'Merry Christmas! Happy birthday, Jesus!','2026-12-31':'New Year\'s Eve','2027-01-01':'Happy New Year!'},
  restMin:20,hwMin:15,readMin:20};
@@ -388,7 +388,7 @@ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().
 const fmt=m=>{let h=Math.floor(m/60),mi=m%60,ap=h>=12?'pm':'am';h=h%12||12;return h+':'+String(mi).padStart(2,'0')+' '+ap};
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 
-let hwDueSel=null,tab='today',edit=false,draft=null,selDay=null,sheet=null,timer=null,quiz=null,lang='en',pendingNew=null,gratDraft=null;
+let hwDueSel=null,tab='today',edit=false,draft=null,selDay=null,sheet=null,timer=null,quiz=null,lang='en',pendingNew=null,gratDraft=null,roomPending=0;
 let days=store.get('days',{}),best=store.get('best',{}),info=Object.assign({book:'',grat:{},known:{},aw:{},lastShower:'',prevShower:'',col:[],pulls:0,bonus:0,mute:false,hw:[]},store.get('info',{})),gdone=store.get('gdone',{});
 if(!info.sndv){info.mute=false;info.sndv=1}
 const saveAll=()=>{store.set('days',days);store.set('best',best);store.set('info',info);store.set('gdone',gdone)};
@@ -440,6 +440,7 @@ function items(d){const sch=isSchool(d),L=[];
  L.push({id:'read',t:`Read for ${CFG.readMin} minutes`,s:sch?'For your reading log':'Timer on the Learn tab',p:10,from:sch?888:0,act:'read'});
  L.push({id:'tt',t:'Times tables round',s:'10 quick questions',p:10,from:sch?888:0,act:'tt'});
  L.push({id:'pq',t:'Prayer Quest',s:'Play one prayer game on the Jesus tab',p:5,from:0,act:'pq'});
+ L.push({id:'room',t:'Clean your room',s:'Pick up, make your bed and vacuum. Then text Mom to check it',p:10,from:0});
  L.push({id:'kind',t:'One kind act',s:'Idea: '+KIND[dayIdx(d)%KIND.length],p:5,from:0});
  {const w=d.getDay(),pv=days[ymd(addD(d,-1))]?.done||{};if(w===6||w===0)[['laundry1','Wash it',2],['laundry2','Dry it',2],['laundry3','Fold it',3],['laundry4','Put it all away',3]].forEach(([id,x,p],i)=>{if(w===6||!pv[id])L.push({id,t:'Laundry '+(i+1)+' of 4: '+x,s:w===6?'All 4 steps done by Monday morning':'Not done yet? Finish by Monday morning',p,from:0})})}
  L.push({id:'vit',t:'Vitamins',s:'Around 7 pm',p:5,from:1080});
@@ -537,8 +538,10 @@ function tickPQ(){const r=dayRec(ymd(new Date()));if(!r.done.pq)tick('pq',true)}
 function packetBonus(){const d=new Date(),P=pk(d);if(!P.bonus&&P.ws.every(Boolean)&&d.getDay()>=1&&d.getDay()<=5){P.bonus=1;info.bonus++;saveAll();checkUnlock();toast('Whole packet done! Bonus squishy!')}}
 function tick(id,on){const k=ymd(new Date()),r=dayRec(k),it=items(new Date()).find(i=>i.id===id);if(!it)return;const was=!!r.done[id];if(on===undefined)on=!was;if(on===was)return;
  r.done[id]=on;if(id==='shower'){if(on){if(info.lastShower!==k)info.prevShower=info.lastShower;info.lastShower=k}else if(info.lastShower===k)info.lastShower=info.prevShower||''}
+ if(id==='room'&&on){if(sheet&&sheet.k==='new')roomPending=1;else sheet={k:'room'}}
  if(id==='ws'){const P=pk(new Date()),n=wsNum(new Date());if(n)P.ws[n-1]=on?1:0}
  if(on){award(it.p);if((id==='ws'||id==='read')&&r.done.ws&&r.done.read&&!r.both&&isSchool(new Date())){r.both=1;award(10);toast('Worksheet and reading both done! +10')}packetBonus()}else{r.pts=Math.max(0,r.pts-it.p);saveAll();sfx('unpop')}
+ if(id==='room'&&on&&sheet&&sheet.k==='new'&&!roomPending)roomPending=1;
  if(on&&items(new Date()).every(i=>r.done[i.id])){confetti();toast('You did everything today! Jesus is smiling with you.')}}
 
 function nextMove(){const d=new Date(),k=ymd(d),r=dayRec(k),m=nowMin(),L=items(d),sc=sched(d);
@@ -668,6 +671,7 @@ function vSq(){const t=total();return `<div class="st" style="margin-top:18px"><
  <div class="sqgrid">${COLL.filter(x=>x.tier===T.k).map(x=>{const h=have(x.id);return `<button class="sq ${h?'':'lock'}" style="--sqt:${x.tier==='g'?'linear-gradient(160deg,#fff4c4,#ffe08a)':x.tier==='s'?'linear-gradient(160deg,#e8f4ff,#efe3ff,#ffe6f2)':x.c+'40'}" data-a="squish" data-id="${x.id}">${squishy(x)}<b>${h?esc(x.n):'???'}</b><span class="stype">${esc(soundsOf(x).label)}</span></button>`}).join('')}</div>`).join('')}
  <p class="note">Points come from your list, reading, times tables, prayers, goals and finishing homework on time.</p>`}
 
+function momSms(t){return 'sms:'+(CFG.momPhone||'')+'&body='+encodeURIComponent(t)}
 function vSheet(){if(!sheet)return'';let h='';
  if(sheet.k==='timer'&&timer){const lab={read:'Reading time',hw:'Focus time',rest:'Rest time',brk:'Stretch break'}[timer.kind];const hw=info.hw.find(x=>x.id===timer.hwId);
   const task=timer.kind==='hw'?(timer.hwId==='ws'?`Worksheet ${wsNum(new Date())||''} of 5`:hw?hw.t:'My homework'):timer.kind==='read'?(info.book||'My book'):timer.kind==='rest'?'Snack, relax, recharge':'Stand up, stretch, get water';
@@ -728,6 +732,7 @@ function vSheet(){if(!sheet)return'';let h='';
    <p class="q">${a} × ${b}</p><div class="ans ${q.fb||''}" id="ans">${q.fb==='no'?a*b:esc(q.in)}</div>
    <div class="pad3">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-a="key" data-k="${n}">${n}</button>`).join('')}<button data-a="key" data-k="del" aria-label="Delete">⌫</button><button data-a="key" data-k="0">0</button><button class="go" data-a="key" data-k="ok">Check</button></div>`}}
  else if(sheet.k==='new'){const x=sheet.list[sheet.list.length-1],T=TIERS.find(T=>T.k===x.tier);h=`<div class="newsq"><button class="sq" style="border:0;background:none;margin:0 auto" data-a="squish" data-id="${x.id}">${squishy(x,'bob')}</button>${T.tag?`<div class="nk" style="font-size:18px;color:${x.tier==='g'?'var(--goldink)':'var(--pinkink)'}">${T.tag}</div>`:''}<h3>You got ${esc(x.n)}!</h3><div class="stype" style="margin:4px auto 0;width:fit-content">${esc(soundsOf(x).label)}</div><p>${sheet.welcome?'A welcome gift to start your collection! Earn points to get more. ':''}${sheet.list.length>1?`Plus ${sheet.list.length-1} more! `:''}Tap it to give it a squish.</p><button class="mega pk" data-a="close">Add to my shelf</button></div>`}
+ else if(sheet.k==='room'){h=`<div class="st"><h3>Room all clean?</h3><button class="x" data-a="close" aria-label="Close">×</button></div><p>Great job! Text Mom so she can come check it. Just tap Send in Messages.</p><a class="mega pk" style="display:block;text-align:center;text-decoration:none;margin-top:12px" href="${esc(momSms('Hi Mom! My room is clean and ready for you to check.'))}" data-a="roomsms">Text Mom: my room is ready</a>${CFG.momPhone?'':'<p class="note">Pick Mom in the To line, then tap Send.</p>'}<button class="mega" style="margin-top:10px" data-a="close">Not now</button>`}
  else if(sheet.k==='copy'){h=`<div class="st"><h3>Copy for Mom</h3><button class="x" data-a="close" aria-label="Close">×</button></div><p class="note">Select it all, copy, and text it to Mom.</p><textarea class="copybox" readonly>${esc(sheet.txt)}</textarea>`}
  else if(sheet.k==='grat'){h=`<div class="st"><h3>Bedtime prayer</h3><button class="x" data-a="close" aria-label="Close">×</button></div><p>Thank you, Jesus, for today. Watch over me and my family tonight. Amen.</p><label class="l" for="grat2">Today I'm thankful for…</label><textarea id="grat2" data-f="grat" rows="2">${esc(gratDraft??info.grat[ymd(new Date())]??'')}</textarea><button class="mega pk" style="margin-top:12px" data-a="savegrat">Save and say good night</button>`}
  return `<div class="shade" data-a="close"></div><div class="sheet" role="dialog" aria-modal="true"><div class="in">${h}</div></div>`}
@@ -829,6 +834,8 @@ app.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!
  if(a==='hwdel'){info.hw=info.hw.filter(x=>x.id!==b.dataset.id);saveAll();render();return}
  if(a==='quiz')return newQuiz(b.dataset.t);
  if(a==='key')return key(b.dataset.k);
+ if(a==='roomsms'){setTimeout(()=>{sheet=null;render();toast('Nice! Mom will come check soon.')},800);return}
+ if(a==='close'&&sheet?.k==='new'&&roomPending){roomPending=0;sheet={k:'room'};render();return}
  if(a==='close'){if(sheet?.k==='timer'&&timer&&!timer.done){sheet=null;render();toast('Your timer keeps going. Tap Next up to see it.');return}if(sheet?.k==='timer'&&timer?.done&&timer.kind!=='rest'){return finishTimer()}if(sheet?.k==='timer'&&timer?.kind==='rest'&&timer.done)timer=null;sheet=null;quiz=null;render();return}
  if(a==='pause'&&timer){if(timer.paused){timer.end=Date.now()+timer.left;timer.paused=false}else{timer.left=left();timer.paused=true}render();return}
  if(a==='plus'&&timer){if(timer.paused)timer.left+=60000;else timer.end+=60000;timer.total+=60000;if(timer.kind==='rest'){const r=dayRec(ymd(new Date()));r.restEnd=timer.end;saveAll()}drawClock();return}
