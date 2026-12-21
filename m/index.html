@@ -440,7 +440,7 @@ function items(d){const sch=isSchool(d),L=[];
  L.push({id:'read',t:`Read for ${CFG.readMin} minutes`,s:sch?'For your reading log':'Timer on the Learn tab',p:10,from:sch?888:0,act:'read'});
  L.push({id:'tt',t:'Times tables round',s:'10 quick questions',p:10,from:sch?888:0,act:'tt'});
  L.push({id:'pq',t:'Prayer Quest',s:'Play one prayer game on the Jesus tab',p:5,from:0,act:'pq'});
- L.push({id:'room',t:'Clean your room',s:'Pick up, make your bed and vacuum. Then text Mom to check it',p:10,from:0});
+ {const rm=(GCAL.events||[]).find(x=>x&&x.d===ymd(d)&&/\broom\b/i.test(x.t||''));L.push({id:'room',t:rm?rm.t:'Clean your room',s:rm?'Then text Mom so she can come check it':'Pick up, make your bed and vacuum. Then text Mom to check it',p:10,from:0})}
  L.push({id:'kind',t:'One kind act',s:'Idea: '+KIND[dayIdx(d)%KIND.length],p:5,from:0});
  {const w=d.getDay(),pv=days[ymd(addD(d,-1))]?.done||{};if(w===6||w===0)[['laundry1','Wash it',2],['laundry2','Dry it',2],['laundry3','Fold it',3],['laundry4','Put it all away',3]].forEach(([id,x,p],i)=>{if(w===6||!pv[id])L.push({id,t:'Laundry '+(i+1)+' of 4: '+x,s:w===6?'All 4 steps done by Monday morning':'Not done yet? Finish by Monday morning',p,from:0})})}
  L.push({id:'vit',t:'Vitamins',s:'Around 7 pm',p:5,from:1080});
