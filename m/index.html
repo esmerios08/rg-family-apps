@@ -76,6 +76,10 @@ h2{font:800 27px/1.1 'Baloo 2',sans-serif;margin:26px 0 8px}
 .plan li.ev .dot{background:var(--pink)}
 .plan li.past{opacity:.55}
 .plan button[disabled]{opacity:1;cursor:default}
+.recbox{display:flex;align-items:center;gap:12px;justify-content:center;margin:14px 0;font-size:20px}
+.recdot{width:22px;height:22px;border-radius:50%;background:#e2384d;animation:recp 1s infinite}
+@keyframes recp{50%{transform:scale(.7);opacity:.6}}
+.rcp{border-top:1px solid var(--line);padding:12px 14px}.rcp:first-child{border-top:0}.rcp b{display:block}.rcp small{color:var(--soft)}.rcp audio{width:100%;margin-top:6px}.rcp p{margin:6px 0 0}
 .sched{list-style:none;margin:0;padding:4px 0}
 .sched li{display:grid;grid-template-columns:5.2em 1fr;gap:12px;padding:10px 14px;border-top:1px solid var(--line)}
 .sched li:first-child{border-top:0}
@@ -397,7 +401,7 @@ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().
 const fmt=m=>{let h=Math.floor(m/60),mi=m%60,ap=h>=12?'pm':'am';h=h%12||12;return h+':'+String(mi).padStart(2,'0')+' '+ap};
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 
-let hwDueSel=null,tab='today',edit=false,draft=null,selDay=null,sheet=null,timer=null,quiz=null,lang='en',pendingNew=null,gratDraft=null,roomPending=0;
+let hwDueSel=null,tab='today',edit=false,draft=null,selDay=null,sheet=null,timer=null,quiz=null,lang='en',pendingNew=null,gratDraft=null,roomPending=0,rec={st:'idle'},recaps=null;
 let days=store.get('days',{}),best=store.get('best',{}),info=Object.assign({book:'',grat:{},known:{},aw:{},lastShower:'',prevShower:'',col:[],pulls:0,bonus:0,mute:false,hw:[]},store.get('info',{})),gdone=store.get('gdone',{});
 if(!info.sndv){info.mute=false;info.sndv=1}
 const saveAll=()=>{store.set('days',days);store.set('best',best);store.set('info',info);store.set('gdone',gdone)};
@@ -441,7 +445,7 @@ function sched(d){const sch=isSchool(d),{notes,timed}=dayEvents(d),L=[];
 
 function plan(d){const sc=sched(d),L=items(d),at={},f=re=>{const e=sc.find(x=>x[0]!=null&&x[2]!=='ev'&&re.test(x[1]));return e?e[0]:null};
  const wake=f(/^(Wake|Sleep in)/);at.am=wake;at.pray=wake;at.turnin=wake;
- at.snack=f(/snack time/i);at.rest=f(/^Rest for/);at.ws=f(/^Homework rounds/);at.read=f(/^Read /);at.tt=f(/^Times tables/)??(at.read!=null?at.read+25:null);
+ at.snack=f(/snack time/i);at.rest=f(/^Rest for/);at.ws=f(/^Homework rounds/);at.read=f(/^Read /);at.readlog=at.read;at.tt=f(/^Times tables/)??(at.read!=null?at.read+25:null);
  at.vit=f(/^Vitamins/);at.shower=f(/shower/i);at.night=f(/bedtime prayer/i);
  const drop=/^(Wake|Sleep in)|snack time|^Rest for|^Homework rounds|^Read |^Times tables|^Vitamins|shower|bedtime prayer/i,roomT=(L.find(i=>i.id==='room')||{}).t,R=[];
  sc.forEach(e=>{if(e[2]!=='ev'&&e[0]!=null&&drop.test(e[1]))return;if(e[0]==null&&e[1]===roomT)return;R.push({at:e[0],t:e[1],ev:e[2]==='ev'})});
@@ -455,6 +459,7 @@ function items(d){const sch=isSchool(d),L=[];
   const n=wsNum(d);if(n)L.push({id:'ws',t:`Worksheet ${n} of 5`,s:'From your homework packet, in a focus round',p:10,from:888,act:'ws'});
   if(d.getDay()===5)L.push({id:'turnin',t:'Turn in your homework packet',s:'Put all 5 worksheets in your backpack for school today',p:5,from:0,until:450})}
  L.push({id:'read',t:`Read for ${CFG.readMin} minutes`,s:sch?'For your reading log':'Timer on the Learn tab',p:10,from:sch?888:0,act:'read'});
+ L.push({id:'readlog',t:'Write it on your reading worksheet',s:'Book and pages read, so Mom can sign it at the end of the week',p:5,from:sch?888:0});
  L.push({id:'tt',t:'Times tables round',s:'10 quick questions',p:10,from:sch?888:0,act:'tt'});
  L.push({id:'pq',t:'Prayer Quest',s:'Play one prayer game on the Jesus tab',p:5,from:0,act:'pq'});
  {const rm=(GCAL.events||[]).find(x=>x&&x.d===ymd(d)&&/\broom\b/i.test(x.t||''));L.push({id:'room',t:rm?rm.t:'Clean your room',s:rm?'Then text Mom so she can come check it':'Pick up, make your bed and vacuum. Then text Mom to check it',p:10,from:0})}
@@ -554,6 +559,7 @@ function sfx(kind,pitch=1){if(info.mute)return;if(kind==='squeak')kind='squish';
 function tickPQ(){const r=dayRec(ymd(new Date()));if(!r.done.pq)tick('pq',true)}
 function packetBonus(){const d=new Date(),P=pk(d);if(!P.bonus&&P.ws.every(Boolean)&&d.getDay()>=1&&d.getDay()<=5){P.bonus=1;info.bonus++;saveAll();checkUnlock();toast('Whole packet done! Bonus squishy!')}}
 function tick(id,on){const k=ymd(new Date()),r=dayRec(k),it=items(new Date()).find(i=>i.id===id);if(!it)return;const was=!!r.done[id];if(on===undefined)on=!was;if(on===was)return;
+ if(id==='read'&&on&&!r.recap){recReset();sheet={k:'recap'};return}
  r.done[id]=on;if(id==='shower'){if(on){if(info.lastShower!==k)info.prevShower=info.lastShower;info.lastShower=k}else if(info.lastShower===k)info.lastShower=info.prevShower||''}
  if(id==='room'&&on){if(sheet&&sheet.k==='new')roomPending=1;else sheet={k:'room'}}
  if(id==='ws'){const P=pk(new Date()),n=wsNum(new Date());if(n)P.ws[n-1]=on?1:0}
@@ -648,6 +654,8 @@ function vLearn(){const d=new Date(),k=ymd(d),r=dayRec(k),onBreak=k>=CFG.breakSt
  <div class="tiles" style="margin-top:0"><div class="tile"><b>${r.readMin||0}</b><span>minutes today</span></div><div class="tile"><b>${readMinTotal()}</b><span>minutes this break</span></div></div>
  <div class="card pad" style="margin-top:10px"><label class="l" for="book">What I'm reading</label><input type="text" id="book" value="${esc(info.book)}" placeholder="Book title" data-f="book">
  <button class="mega" style="margin-top:12px" data-a="next" data-act="read" data-id="read">Start ${CFG.readMin} minute reading timer</button></div>
+ <h2>Reading recaps</h2><p class="sub">What Milani told about each day's reading. Mom can listen here.</p>
+ <div class="card">${recaps===null?(RDB.all().then(a=>{recaps=a.sort((x,y)=>y.at-x.at).slice(0,60).map(x=>({...x,url:x.blob?URL.createObjectURL(x.blob):''}));if(tab==='learn')render()}).catch(()=>{recaps=[];if(tab==='learn')render()}),'<p class="pad" style="margin:0;color:var(--soft)">Loading…</p>'):recaps.length?recaps.map(x=>`<div class="rcp"><b>${esc(parseD(x.date).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}))}${x.book?' · '+esc(x.book):''}</b><small>${x.url?Math.max(1,Math.round(x.secs||0))+' seconds':'Typed'}</small>${x.url?`<audio controls preload="none" src="${x.url}"></audio>`:''}${x.text?`<p>${esc(x.text)}</p>`:''}</div>`).join(''):'<p class="pad" style="margin:0;color:var(--soft)">No recaps yet. One is saved each time reading is checked off.</p>'}</div>
  <h2>Times tables</h2><p class="sub">10 questions. Get all 10 right in 45 seconds for 3 stars.</p>
  <div class="tt">${tts.map(x=>`<button data-a="quiz" data-t="${x}"><b>${x==='mix'?'Mix':x+'s'}</b><span class="stars">${[1,2,3].map(n=>n<=stars(x)?'★':'<i>★</i>').join('')}</span></button>`).join('')}</div>
  <p class="note">Tap a table to practice. Your best score for each one saves on this phone.</p>`}
@@ -688,6 +696,19 @@ function vSq(){const t=total();return `<div class="st" style="margin-top:18px"><
  <div class="sqgrid">${COLL.filter(x=>x.tier===T.k).map(x=>{const h=have(x.id);return `<button class="sq ${h?'':'lock'}" style="--sqt:${x.tier==='g'?'linear-gradient(160deg,#fff4c4,#ffe08a)':x.tier==='s'?'linear-gradient(160deg,#e8f4ff,#efe3ff,#ffe6f2)':x.c+'40'}" data-a="squish" data-id="${x.id}">${squishy(x)}<b>${h?esc(x.n):'???'}</b><span class="stype">${esc(soundsOf(x).label)}</span></button>`}).join('')}</div>`).join('')}
  <p class="note">Points come from your list, reading, times tables, prayers, goals and finishing homework on time.</p>`}
 
+const RDB={p:null,open(){return this.p||(this.p=new Promise((ok,no)=>{try{const q=indexedDB.open('mll-recaps',1);q.onupgradeneeded=()=>q.result.createObjectStore('r',{keyPath:'id'});q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}catch(e){no(e)}}))},
+ async put(x){const db=await this.open();return new Promise((ok,no)=>{const t=db.transaction('r','readwrite');t.objectStore('r').put(x);t.oncomplete=()=>ok();t.onerror=()=>no(t.error)})},
+ async all(){const db=await this.open();return new Promise((ok,no)=>{const q=db.transaction('r').objectStore('r').getAll();q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>no(q.error)})}};
+function recReset(){try{clearInterval(rec.iv);if(rec.mr&&rec.mr.state!=='inactive')rec.mr.stop()}catch(e){}rec={st:'idle',mode:rec.mode==='text'?'text':'audio',text:''}}
+async function recStart(){try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder)throw 0;
+ try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
+ const st=await navigator.mediaDevices.getUserMedia({audio:true});const type=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+ const mr=new MediaRecorder(st,type?{mimeType:type}:undefined),ch=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+ mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}const b=new Blob(ch,{type:mr.mimeType||type||'audio/mp4'});if(rec.mr!==mr)return;Object.assign(rec,{st:'done',blob:b,url:URL.createObjectURL(b),secs:Math.round((Date.now()-rec.t0)/1000)});render()};
+ Object.assign(rec,{st:'rec',mr,t0:Date.now()});mr.start(1000);render();
+ rec.iv=setInterval(()=>{const e=document.getElementById('recsec');if(e)e.textContent=Math.round((Date.now()-rec.t0)/1000)+'s';if(Date.now()-rec.t0>180000)recStop()},500)}
+ catch(e){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(x){}rec={st:'idle',mode:'text',text:''};render();toast('The mic is off, so talk with your keyboard mic instead.')}}
+function recStop(){clearInterval(rec.iv);try{if(rec.mr&&rec.mr.state!=='inactive')rec.mr.stop()}catch(e){}}
 function momSms(t){return 'sms:'+(CFG.momPhone||'')+'&body='+encodeURIComponent(t)}
 function vSheet(){if(!sheet)return'';let h='';
  if(sheet.k==='timer'&&timer){const lab={read:'Reading time',hw:'Focus time',rest:'Rest time',brk:'Stretch break'}[timer.kind];const hw=info.hw.find(x=>x.id===timer.hwId);
@@ -750,6 +771,14 @@ function vSheet(){if(!sheet)return'';let h='';
    <div class="pad3">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-a="key" data-k="${n}">${n}</button>`).join('')}<button data-a="key" data-k="del" aria-label="Delete">⌫</button><button data-a="key" data-k="0">0</button><button class="go" data-a="key" data-k="ok">Check</button></div>`}}
  else if(sheet.k==='new'){const x=sheet.list[sheet.list.length-1],T=TIERS.find(T=>T.k===x.tier);h=`<div class="newsq"><button class="sq" style="border:0;background:none;margin:0 auto" data-a="squish" data-id="${x.id}">${squishy(x,'bob')}</button>${T.tag?`<div class="nk" style="font-size:18px;color:${x.tier==='g'?'var(--goldink)':'var(--pinkink)'}">${T.tag}</div>`:''}<h3>You got ${esc(x.n)}!</h3><div class="stype" style="margin:4px auto 0;width:fit-content">${esc(soundsOf(x).label)}</div><p>${sheet.welcome?'A welcome gift to start your collection! Earn points to get more. ':''}${sheet.list.length>1?`Plus ${sheet.list.length-1} more! `:''}Tap it to give it a squish.</p><button class="mega pk" data-a="close">Add to my shelf</button></div>`}
  else if(sheet.k==='room'){h=`<div class="st"><h3>Room all clean?</h3><button class="x" data-a="close" aria-label="Close">×</button></div><p>Great job! Text Mom so she can come check it. Just tap Send in Messages.</p><a class="mega pk" style="display:block;text-align:center;text-decoration:none;margin-top:12px" href="${esc(momSms('Hi Mom! My room is clean and ready for you to check.'))}" data-a="roomsms">Text Mom: my room is ready</a>${CFG.momPhone?'':'<p class="note">Pick Mom in the To line, then tap Send.</p>'}<button class="mega" style="margin-top:10px" data-a="close">Not now</button>`}
+ else if(sheet.k==='recap'){const R=rec;h=`<div class="st"><h3>Tell Mom about your reading</h3><button class="x" data-a="close" aria-label="Close">×</button></div>
+ <p>Before your reading counts, tap the mic and say <b>what happened</b> in your book today and <b>your favorite part</b>.</p>
+ <label class="l" for="rbook">Book</label><input type="text" id="rbook" data-f="book" value="${esc(info.book)}" placeholder="Book title">
+ ${R.mode==='text'?`<p class="note">Tap the box, then the mic key on your keyboard, and talk.</p><textarea id="rtext" rows="4" data-f="rtext" placeholder="What happened? What was your favorite part?">${esc(R.text||'')}</textarea><button class="mega pk" style="margin-top:12px" data-a="recsave">Save and check off reading</button>`
+ :R.st==='rec'?`<div class="recbox"><span class="recdot"></span><b>Listening <span id="recsec">0s</span></b></div><button class="mega pk" data-a="recstop">Stop</button>`
+ :R.st==='done'?`<audio controls src="${R.url}" style="width:100%;margin:12px 0 4px"></audio>${R.secs<10?'<p class="note">That was short. Record again and tell a little more, at least 10 seconds.</p>':''}<button class="mega pk" style="margin-top:8px" data-a="recsave" ${R.secs<10?'disabled':''}>Save and check off reading</button><button class="mega" style="margin-top:10px" data-a="recgo">Record again</button>`
+ :`<button class="mega pk" style="margin-top:14px" data-a="recgo">Tap to talk</button>`}`}
+ else if(sheet.k==='readlog'){h=`<div class="st"><h3>Now your reading worksheet</h3><button class="x" data-a="close" aria-label="Close">×</button></div><p>Write today's reading on your reading worksheet: the date, your book and the pages you read. Mom signs it at the end of the week.</p><button class="mega pk" style="margin-top:12px" data-a="readlogdone">I wrote it</button><button class="mega" style="margin-top:10px" data-a="close">I'll do it soon</button>`}
  else if(sheet.k==='copy'){h=`<div class="st"><h3>Copy for Mom</h3><button class="x" data-a="close" aria-label="Close">×</button></div><p class="note">Select it all, copy, and text it to Mom.</p><textarea class="copybox" readonly>${esc(sheet.txt)}</textarea>`}
  else if(sheet.k==='grat'){h=`<div class="st"><h3>Bedtime prayer</h3><button class="x" data-a="close" aria-label="Close">×</button></div><p>Thank you, Jesus, for today. Watch over me and my family tonight. Amen.</p><label class="l" for="grat2">Today I'm thankful for…</label><textarea id="grat2" data-f="grat" rows="2">${esc(gratDraft??info.grat[ymd(new Date())]??'')}</textarea><button class="mega pk" style="margin-top:12px" data-a="savegrat">Save and say good night</button>`}
  return `<div class="shade" data-a="close"></div><div class="sheet" role="dialog" aria-modal="true"><div class="in">${h}</div></div>`}
@@ -779,7 +808,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function everySec(){if(focusing()&&(info.nudge??3)>0&&timer.nextNudge&&Date.now()>=timer.nextNudge){nudge();return}
  if(timer&&!timer.paused&&!timer.done&&left()<=0){timer.done=true;if(timer.kind!=='hw'&&timer.kind!=='read')wake(false);if(timer.kind==='rest'){const r=dayRec(ymd(new Date()));r.restEnd=Date.now();saveAll();toast('Rest is over. Homework time!')}else toast('Time\'s up! Great job.');tab='today';sheet={k:'timer'};render();return}drawClock()}
 function finishTimer(){if(!timer)return;wake(false);const mins=Math.round((timer.total-left())/60000);const k=ymd(new Date()),r=dayRec(k);
- if(timer.kind==='read'){r.readMin=(r.readMin||0)+mins;saveAll();if(mins>=CFG.readMin-5)tick('read',true);toast(mins+' minutes of reading!')}
+ if(timer.kind==='read'){r.readMin=(r.readMin||0)+mins;saveAll();if(mins>=CFG.readMin-5){tick('read',true);if(sheet&&sheet.k==='recap'){timer=null;render();toast(mins+' minutes of reading! Now tell Mom about it.');return}}toast(mins+' minutes of reading!')}
  if(timer.kind==='hw'){if(mins>=5){const r2=dayRec(k);if(timer.id==='ws')tick('ws',true);else award(10);timer=null;sheet={k:'timer'};startTimer('brk','brk',5);toast('Round done! Take a stretch break.');render();return}else toast('Keep going a little longer for points.')}
  timer=null;sheet=null;render()}
 
@@ -851,7 +880,15 @@ app.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!
  if(a==='hwdel'){info.hw=info.hw.filter(x=>x.id!==b.dataset.id);saveAll();render();return}
  if(a==='quiz')return newQuiz(b.dataset.t);
  if(a==='key')return key(b.dataset.k);
+ if(a==='recgo'){if(rec.url)try{URL.revokeObjectURL(rec.url)}catch(e){}rec={st:'idle',mode:'audio'};recStart();return}
+ if(a==='recstop'){recStop();return}
+ if(a==='recsave'){const k=ymd(new Date()),x={id:k+'-'+Date.now(),date:k,at:Date.now(),book:info.book||'',secs:rec.secs||0,text:rec.mode==='text'?(rec.text||'').trim():''};
+  if(rec.mode==='text'){if(x.text.split(/\s+/).filter(Boolean).length<8){toast('Tell a little more: what happened and your favorite part.');return}}else if(!rec.blob){toast('Tap to talk first.');return}else{x.blob=rec.blob;x.mime=rec.blob.type}
+  b.disabled=true;try{await RDB.put(x)}catch(err){b.disabled=false;toast('That didn\'t save. Try again.');return}
+  recaps=null;const r=dayRec(k);r.recap=1;saveAll();recReset();sheet={k:'readlog'};tick('read',true);render();return}
+ if(a==='readlogdone'){sheet=null;tick('readlog',true);render();return}
  if(a==='roomsms'){setTimeout(()=>{sheet=null;render();toast('Nice! Mom will come check soon.')},800);return}
+ if(a==='close'&&sheet?.k==='recap')recReset();
  if(a==='close'&&sheet?.k==='new'&&roomPending){roomPending=0;sheet={k:'room'};render();return}
  if(a==='close'){if(sheet?.k==='timer'&&timer&&!timer.done){sheet=null;render();toast('Your timer keeps going. Tap Next up to see it.');return}if(sheet?.k==='timer'&&timer?.done&&timer.kind!=='rest'){return finishTimer()}if(sheet?.k==='timer'&&timer?.kind==='rest'&&timer.done)timer=null;sheet=null;quiz=null;render();return}
  if(a==='pause'&&timer){if(timer.paused){timer.end=Date.now()+timer.left;timer.paused=false}else{timer.left=left();timer.paused=true}render();return}
@@ -871,6 +908,7 @@ app.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!
 app.addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;
  if(f==='book'){info.book=e.target.value;saveAll();return}
  if(f==='grat'){gratDraft=e.target.value;return}
+ if(f==='rtext'){rec.text=e.target.value;return}
  if(edit&&draft){const p=f.split('.');let o=draft;for(let i=0;i<p.length-1;i++){o=o?.[p[i]];if(o==null)return}o[p[p.length-1]]=e.target.value}});
 addEventListener('claude:export',e=>e.detail?.setRows?.('.chk',items(new Date()).map(i=>({Item:i.t,Done:dayRec(ymd(new Date())).done[i.id]?'yes':'no'}))));
 
