@@ -309,6 +309,9 @@ a.chip{color:var(--ink);text-decoration:none}
 .rwl{list-style:none;margin:6px 0 0;padding:0}.rwl li{display:grid;grid-template-columns:32px 1fr auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.rwi{font-size:22px;text-align:center}.rwt{font-weight:600}.rwt small{display:block;color:var(--soft);font-size:13px}.rwl li.ok .rwt{color:var(--pitch)}
 .rws{color:var(--soft);font-size:14px;font-weight:600;white-space:nowrap}.rwb{background:var(--glove);color:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:7px 14px;white-space:nowrap}
 .rwp{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:var(--tint);font-weight:600;font-size:14px}.rwf{margin:8px 0 0;color:var(--soft);font-size:13px}
+.stc{display:flex;align-items:center;gap:12px;background:var(--card);border:3px solid var(--glove);border-radius:18px;padding:10px 14px;margin-top:16px}.stf{line-height:1;min-width:52px;text-align:center;animation:stb 1.6s ease-in-out infinite}.stf.off{filter:grayscale(1);opacity:.45;animation:none}@keyframes stb{50%{transform:scale(1.08)}}.stx b{display:block;font:800 26px/1 'Barlow Condensed',sans-serif;color:var(--gloveink)}.stx small{display:block;color:var(--soft);font-size:13px}
+@media (prefers-reduced-motion:reduce){.stf{animation:none}}
+.streak span::before{content:'🔥 '}
 </style>
 </head><body>
 <div id="app"></div>
@@ -424,7 +427,7 @@ const doneN=rows.filter(r=>r.kind==='plain'?r.on&&!r.info:r.kind==='mis'||r.kind
 return `<h2>Today's schedule</h2><p class="sub">Tap the circle when you finish a block.</p>${top.length?`<ul class="sched2 alld">${top.map(r=>r.info?`<li class="blk info"><span class="bt0">Note</span><div class="bb"><span class="bt">${esc(r.x)}</span></div></li>`:`<li class="blk${r.on?' done':''}"><span class="bt0">Today</span><div class="bb"><span class="bt">${esc(r.x)}</span></div>${chk(r.on,`data-sc="${r.id}"`,r.x)}</li>`).join('')}</ul>`:''}<ul class="sched2">${out}</ul>${any.length?`<h3 class="anyh">Anytime today</h3><ul class="sched2">${any.map(s=>`<li class="blk${s.done?' done':''}"><span class="bt0">Any</span><div class="bb"><span class="bt">${esc(s.t)}</span><span class="bs">${esc(s.sub)} · +${s.pts}</span>${(s.k==='wo'||s.k==='drill')&&!s.done?`<div class="chips"><button class="chip" data-act="gotrain">Open Train</button></div>`:''}</div>${chk(s.done,`data-mv2="${s.k}"`,s.k==='wo'?'Workout done':s.k==='drill'?'Drill done':s.t)}</li>`).join('')}</ul>`:''}`}
 function woMark(){const k='wo'+dayKey();if(store.get(k,0)){store.set(k,0);syncMission();render();toast('Workout unchecked.');return}if(woDoneOn(new Date())){toast('Your logged workout already counts today.');return}store.set(k,1);syncMission();render();toast('Workout done. Strong work!');confetti()}
 const fmtMin=m=>{m=+m||0;const h=Math.floor(m/60),r=m%60;return h?(h+' hr'+(h>1?'s':'')+(r?' '+r+' min':'')):r+' min'};
-function streak(){let n=0;const now=new Date();for(let i=0;i<365;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);if(rounds(d)>=1)n++;else if(i>0)break}return n}
+function streakOld(){let n=0;const now=new Date();for(let i=0;i<365;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);if(rounds(d)>=1)n++;else if(i>0)break}return n}
 function syncMission(){const x=earned();const m=mission();for(const s of m){if(s.act!=='tick'&&s.k!=='turnin'){if(s.done&&!(s.k in x))award(s.k,s.pts);if(!s.done&&(s.k in x))award(s.k,0,false)}}const all=m.every(s=>s.done);if(all&&!('clean' in earned())){award('clean',25);setTimeout(()=>{toast('Clean sheet! Every save today. +25');confetti()},700)}if(!all&&('clean' in earned()))award('clean',0,false)}
 function flyPts(n){const f=document.createElement('div');f.className='fly';f.textContent='+'+n;document.body.appendChild(f);setTimeout(()=>f.remove(),1000)}
 const hwToday=()=>itemsFor(new Date()).find(x=>x.hw);
@@ -448,7 +451,7 @@ function favView(){const fav=store.get('favv',{});const L=(S.verses||[]).filter(
 function todayView(){const m=mission(),n=m.filter(s=>s.done).length,nx=(()=>{const h=new Date().getHours();const ok=s=>!s.done&&!(h>=12&&/^(shower|teethAM)$/.test(s.k))&&!(h<18&&/^(vit|teethPM)$/.test(s.k));return m.find(ok)||m.find(s=>!s.done)})(),t=hwToday();
 const nets=m.map(s=>`<i class="${s.done?'on':''}"></i>`).join('');
 return `<section class="move">${nx?`<div class="mk">Your next move</div><div class="mt">${esc(nx.t)}</div><p class="ms">${esc(nx.sub)} · <b>+${nx.pts} pts</b></p><button class="mega" data-mv2="${nx.k}">${esc(nx.btn)}</button>`:`<div class="mk">Today</div><div class="mt">Clean sheet!</div><p class="ms">Every save made today. Come back tomorrow to keep your streak going.</p>`}</section>
-${rwCard()}${sessionCard()}<div class="saves"><div class="sv-top"><strong>Saves today: ${n} of ${m.length}</strong><span>${t?`Homework time ${esc(t.t)}`:''}</span></div><div class="nets">${nets}</div></div>
+${stCard()}${rwCard()}${sessionCard()}<div class="saves"><div class="sv-top"><strong>Saves today: ${n} of ${m.length}</strong><span>${t?`Homework time ${esc(t.t)}`:''}</span></div><div class="nets">${nets}</div></div>
 ${schedView()}
 ${(()=>{const g=bigStats().find(g=>g.n<g.steps.length);if(!g)return '';const st=g.steps.find(x=>!g.d[x.id]);return verseCard()+`<button class="bignext" data-tab="goals"><span class="mk">${S.dream?'Next step on your road to pro':'Next step to your big goal'}</span><strong>${esc(st.text)}</strong><span class="sub">${esc(g.title)} · ${g.n} of ${g.steps.length} steps</span><span class="gbar"><i style="width:${Math.round(100*g.n/g.steps.length)}%"></i></span></button>`})()}
 `}
@@ -508,6 +511,16 @@ function rwCard(){const st=rwStat(),L=RW.list.slice().sort((a,b)=>a.p-b.p),rw=st
  ${RW.picked?'':`<p class="rwp">These are just ideas. On Monday, Jan 4, you pick your own rewards with Mom!</p>`}
  <p class="rwf">Points start fresh every Monday. Your all-time total keeps growing.</p></section>`}
 document.addEventListener('click',e=>{const a=e.target&&e.target.closest&&e.target.closest('[data-rwc]');if(!a)return;const st=rwStat(),rw=store.get('rw',{});rw.c=rw.c||{};(rw.c[st.wk]=rw.c[st.wk]||{})[a.dataset.rwc]=Date.now();store.set('rw',rw);setTimeout(()=>{try{render()}catch(e){}},900)},true);
+
+const CHK=k=>Object.keys(store.get('x'+k,{})||{}).length>0||rounds(parseD(k))>=1;
+
+/* ===== Check-in streak (added Dec 30, 2026). A day counts when at least one thing is checked off. One free skip per Mon-Sun week keeps the streak alive (two missed days in a row end it). Computed from existing data; milestone celebrations are remembered in the rgp-rw key. ===== */
+const STMS=[3,7,14,30,60,100];
+function stWalk(){const now=new Date(),mon=d=>ymd(new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7)));let n=0,used={},prevMiss=false,start=null,i=CHK(ymd(now))?0:1;for(;i<500;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i),k=ymd(d);if(CHK(k)){n++;start=k;prevMiss=false;continue}const w=mon(d);if(n>0&&!used[w]&&!prevMiss){used[w]=k;prevMiss=w;continue}if(prevMiss)delete used[prevMiss];break}return{n,start,skipUsed:!!used[mon(now)],today:CHK(ymd(now))}}
+function streak(){return stWalk().n}
+function stCard(){const st=stWalk(),n=st.n,nx=STMS.find(m=>m>n),sz=Math.min(64,26+n*3),rw=store.get('rw',{});
+ const hit=[...STMS].reverse().find(m=>n>=m);if(hit&&st.start){const c=rw.ms||{};if(c.start!==st.start||(c.top||0)<hit){rw.ms={start:st.start,top:hit};store.set('rw',rw);setTimeout(()=>{try{confetti()}catch(e){}try{toast('🔥 '+hit+'-day streak! You are on fire!')}catch(e){}},900)}}
+ return `<section class="stc" aria-label="${n} day streak"><span class="stf${n?'':' off'}" style="font-size:${sz}px">🔥</span><div class="stx"><b>${n} day streak</b><small>${n===0?'Check off one thing today to light your flame!':st.today?'You checked in today. See you tomorrow!':'Check off one thing today to keep it going!'}</small><small>${nx?`${nx-n} more day${nx-n===1?'':'s'} to a ${nx}-day streak`:'Legend streak!'} · Free skip this week: ${st.skipUsed?'used':'ready'}</small></div></section>`}
 
 function render(){const v=({today:todayView,hw:hwView,week:weekView,goals:goalsView,train:trainView}[tab]||todayView)();app.innerHTML=heroHtml()+`<main class="wrap">${v}<p class="foot">Schedule updated by Mom ${esc(S.updated)}${S.verses?` · Bible verses from the ${esc(S.bibleName||'')}`:''}</p></main><nav>${TABS.map(([k,l])=>`<button class="${k===tab?'sel':''}" data-tab="${k}" aria-current="${k===tab?'page':'false'}">${svg(k)}${l}</button>`).join('')}</nav>`+sheetHtml();tick();drawTimer()}
 
