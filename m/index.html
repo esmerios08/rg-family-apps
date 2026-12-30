@@ -281,6 +281,8 @@ nav button.sel[data-t=today]{background:#1f78c8}nav button.sel[data-t=learn]{bac
 .rwl{list-style:none;margin:6px 0 0;padding:0}.rwl li{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;padding:8px 0;border-top:1px dashed var(--line)}.rwi{font-size:24px;text-align:center}.rwt{font-weight:700}.rwt small{display:block;color:var(--soft);font-weight:600;font-size:13px}.rwl li.ok .rwt{color:var(--blue)}
 .rws{color:var(--soft);font-size:14px;font-weight:700;white-space:nowrap}.rwb{background:var(--pink);color:#fff;text-decoration:none;font-weight:800;border-radius:999px;padding:7px 14px;white-space:nowrap}
 .rwp{margin:10px 0 0;padding:8px 10px;border-radius:12px;background:#fff3f7;color:var(--pinkink);font-weight:700;font-size:14px}.rwf{margin:8px 0 0;color:var(--soft);font-size:13px}
+.stc{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#fff4e0,#ffe3ee);border:2px solid #ffc27a;border-radius:20px;padding:10px 14px;margin-top:14px}.stf{line-height:1;min-width:52px;text-align:center;animation:stb 1.6s ease-in-out infinite}.stf.off{filter:grayscale(1);opacity:.45;animation:none}@keyframes stb{50%{transform:scale(1.08)}}.stx b{display:block;font:800 22px/1.1 'Baloo 2',Nunito,sans-serif;color:#c2410c}.stx small{display:block;color:var(--soft);font-size:13px;font-weight:700}
+@media (prefers-reduced-motion:reduce){.stf{animation:none}}
 </style>
 </head><body>
 <div id="app"><div class="hero"><div class="in"><h1>Milani's little light</h1><p class="date">Loading your day…</p></div></div></div>
@@ -491,7 +493,7 @@ function packetCard(d){const P=pk(d),n=wsNum(d),r=dayRec(ymd(d)),done=P.ws.filte
 const dayIdx=d=>Math.floor(parseD(ymd(d))/864e5);
 const dayRec=k=>days[k]||(days[k]={done:{},pts:0});
 const total=()=>Object.values(days).reduce((a,r)=>a+(r.pts||0),0);
-function streak(){let n=0,d=new Date();if((days[ymd(d)]?.pts||0)<20)d=addD(d,-1);while((days[ymd(d)]?.pts||0)>=20){n++;d=addD(d,-1)}return n}
+function streakOld(){let n=0,d=new Date();if((days[ymd(d)]?.pts||0)<20)d=addD(d,-1);while((days[ymd(d)]?.pts||0)>=20){n++;d=addD(d,-1)}return n}
 const readDays=()=>{let n=0,d=new Date();if(!days[ymd(d)]?.done?.read)d=addD(d,-1);while(days[ymd(d)]?.done?.read){n++;d=addD(d,-1)}return n};
 const readMinTotal=()=>Object.entries(days).filter(([k])=>k>=CFG.breakStart).reduce((a,[,r])=>a+(r.readMin||0),0);
 const stars=k=>{const b=best[k];if(!b)return 0;if(b.c===10&&b.t<=45)return 3;if(b.c===10)return 2;return b.c>=8?1:0};
@@ -633,7 +635,7 @@ function vToday(){const d=new Date(),k=ymd(d),r=dayRec(k),L=items(d),t=total(),m
  const v=verseOf(d);
  const week=[];const s0=addD(d,-d.getDay());for(let i=0;i<7;i++){const x=addD(s0,i);week.push(x)}
  const sd=selDay?parseD(selDay):d;
- return `${rwCard()}${isSchool(d)?packetCard(d):''}${hwCard}${sq}
+ return `${stCard()}${rwCard()}${isSchool(d)?packetCard(d):''}${hwCard}${sq}
  <h2>My day</h2><p class="sub">${done} of ${L.length} done · ${r.pts} point${r.pts===1?"":"s"} today</p>
  <div class="card"><div class="days" style="padding-top:10px">${week.map(x=>`<button class="${ymd(x)===ymd(sd)?'sel':''}" data-a="day" data-d="${ymd(x)}"><b>${x.getDate()}</b><span>${DN[x.getDay()]}</span></button>`).join('')}</div>
  <div class="dayname">${ymd(sd)===k?'Today':DL[sd.getDay()]+', '+sd.toLocaleDateString('en-US',{month:'short',day:'numeric'})}${isSchool(sd)?' · School day':''}</div>
@@ -817,6 +819,16 @@ function rwCard(){const st=rwStat(),L=RW.list.slice().sort((a,b)=>a.p-b.p),rw=st
  ${RW.picked?'':`<p class="rwp">These are just ideas. On Monday, Jan 4, you pick your own rewards with Mom!</p>`}
  <p class="rwf">Points start fresh every Monday. Your all-time total keeps growing.</p></section>`}
 document.addEventListener('click',e=>{const a=e.target&&e.target.closest&&e.target.closest('[data-rwc]');if(!a)return;const st=rwStat(),rw=store.get('rw',{});rw.c=rw.c||{};(rw.c[st.wk]=rw.c[st.wk]||{})[a.dataset.rwc]=Date.now();store.set('rw',rw);setTimeout(()=>{try{render()}catch(e){}},900)},true);
+
+const CHK=k=>{const r=days[k];return !!r&&((r.pts||0)>0||Object.values(r.done||{}).some(Boolean))};
+
+/* ===== Check-in streak (added Dec 30, 2026). A day counts when at least one thing is checked off. One free skip per Mon-Sun week keeps the streak alive (two missed days in a row end it). Computed from existing data; milestone celebrations are remembered in the mll-rw key. ===== */
+const STMS=[3,7,14,30,60,100];
+function stWalk(){const now=new Date(),mon=d=>ymd(new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7)));let n=0,used={},prevMiss=false,start=null,i=CHK(ymd(now))?0:1;for(;i<500;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i),k=ymd(d);if(CHK(k)){n++;start=k;prevMiss=false;continue}const w=mon(d);if(n>0&&!used[w]&&!prevMiss){used[w]=k;prevMiss=w;continue}if(prevMiss)delete used[prevMiss];break}return{n,start,skipUsed:!!used[mon(now)],today:CHK(ymd(now))}}
+function streak(){return stWalk().n}
+function stCard(){const st=stWalk(),n=st.n,nx=STMS.find(m=>m>n),sz=Math.min(64,26+n*3),rw=store.get('rw',{});
+ const hit=[...STMS].reverse().find(m=>n>=m);if(hit&&st.start){const c=rw.ms||{};if(c.start!==st.start||(c.top||0)<hit){rw.ms={start:st.start,top:hit};store.set('rw',rw);setTimeout(()=>{try{confetti()}catch(e){}try{toast('🔥 '+hit+'-day streak! You are on fire!')}catch(e){}},900)}}
+ return `<section class="stc" aria-label="${n} day streak"><span class="stf${n?'':' off'}" style="font-size:${sz}px">🔥</span><div class="stx"><b>${n} day streak</b><small>${n===0?'Check off one thing today to light your flame!':st.today?'You checked in today. See you tomorrow!':'Check off one thing today to keep it going!'}</small><small>${nx?`${nx-n} more day${nx-n===1?'':'s'} to a ${nx}-day streak`:'Legend streak!'} · Free skip this week: ${st.skipUsed?'used':'ready'}</small></div></section>`}
 
 function render(){if(!sheet&&pendingNew){sheet=pendingNew;pendingNew=null}const ae=document.activeElement,fid=ae&&ae.id,pos=ae&&ae.selectionStart;
  const v={today:vToday,learn:vLearn,goals:vGoals,jesus:vJesus,sq:vSq}[tab]();
