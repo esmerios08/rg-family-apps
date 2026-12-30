@@ -273,6 +273,14 @@ nav button.sel[data-t=today]{background:#1f78c8}nav button.sel[data-t=learn]{bac
 .focus{background:radial-gradient(circle at 50% 30%,light-dark(#fff,#24507d) 0,transparent 55%),linear-gradient(170deg,light-dark(#9fd8ff,#1d4a78),light-dark(#d9ccff,#2e2c66) 60%,light-dark(#ffd3e7,#3d2a55))}
 .card{border-color:light-dark(#e3ecfb,#22395a)}
 @media(prefers-reduced-motion:reduce){.spk{animation:none}.grow{transition:none}.stillsq,.still,.bob,.sq.squish svg,.fly,.conf i{animation:none}.fly,.conf{display:none}.box,.bar i{transition:none}}
+.rwc{background:linear-gradient(160deg,#e3f4ff,#fff);border:3px solid #8fd0ff;border-radius:22px;padding:14px 16px;margin-top:14px;box-shadow:0 4px 14px rgba(31,120,200,.12)}
+.rwh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.rwh b{font:800 24px/1.1 'Baloo 2',Nunito,sans-serif;color:var(--blue)}.rwh span{color:var(--soft);font-size:14px}
+.rwn{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px;margin-top:10px;text-align:center}.rwn div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 4px}.rwn b{display:block;font:800 24px/1.1 'Baloo 2',Nunito,sans-serif;color:var(--ink)}.rwn .big{background:linear-gradient(135deg,#7cc8f2,#4aa8e8);border:0}.rwn .big b,.rwn .big small{color:#fff}.rwn .big b{font-size:32px}.rwn small{color:var(--soft);font-size:13px;font-weight:700}
+.rwbar{position:relative;height:16px;border-radius:8px;background:#d8ecfb;margin:22px 14px 6px}.rwbar i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#7cc8f2,var(--pink));transition:width .5s}.rwbar em{position:absolute;top:50%;transform:translate(-50%,-50%);font-style:normal;font-size:20px;background:#fff;border:2px solid #d8ecfb;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;filter:grayscale(.7);opacity:.75}.rwbar em.on{filter:none;opacity:1;border-color:var(--pink)}
+.rwnx{margin:12px 0 6px;font-size:16px}.rwnx b{color:var(--pinkink)}
+.rwl{list-style:none;margin:6px 0 0;padding:0}.rwl li{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;padding:8px 0;border-top:1px dashed var(--line)}.rwi{font-size:24px;text-align:center}.rwt{font-weight:700}.rwt small{display:block;color:var(--soft);font-weight:600;font-size:13px}.rwl li.ok .rwt{color:var(--blue)}
+.rws{color:var(--soft);font-size:14px;font-weight:700;white-space:nowrap}.rwb{background:var(--pink);color:#fff;text-decoration:none;font-weight:800;border-radius:999px;padding:7px 14px;white-space:nowrap}
+.rwp{margin:10px 0 0;padding:8px 10px;border-radius:12px;background:#fff3f7;color:var(--pinkink);font-weight:700;font-size:14px}.rwf{margin:8px 0 0;color:var(--soft);font-size:13px}
 </style>
 </head><body>
 <div id="app"><div class="hero"><div class="in"><h1>Milani's little light</h1><p class="date">Loading your day…</p></div></div></div>
@@ -625,7 +633,7 @@ function vToday(){const d=new Date(),k=ymd(d),r=dayRec(k),L=items(d),t=total(),m
  const v=verseOf(d);
  const week=[];const s0=addD(d,-d.getDay());for(let i=0;i<7;i++){const x=addD(s0,i);week.push(x)}
  const sd=selDay?parseD(selDay):d;
- return `${isSchool(d)?packetCard(d):''}${hwCard}${sq}
+ return `${rwCard()}${isSchool(d)?packetCard(d):''}${hwCard}${sq}
  <h2>My day</h2><p class="sub">${done} of ${L.length} done · ${r.pts} point${r.pts===1?"":"s"} today</p>
  <div class="card"><div class="days" style="padding-top:10px">${week.map(x=>`<button class="${ymd(x)===ymd(sd)?'sel':''}" data-a="day" data-d="${ymd(x)}"><b>${x.getDate()}</b><span>${DN[x.getDay()]}</span></button>`).join('')}</div>
  <div class="dayname">${ymd(sd)===k?'Today':DL[sd.getDay()]+', '+sd.toLocaleDateString('en-US',{month:'short',day:'numeric'})}${isSchool(sd)?' · School day':''}</div>
@@ -782,6 +790,33 @@ function vSheet(){if(!sheet)return'';let h='';
  else if(sheet.k==='copy'){h=`<div class="st"><h3>Copy for Mom</h3><button class="x" data-a="close" aria-label="Close">×</button></div><p class="note">Select it all, copy, and text it to Mom.</p><textarea class="copybox" readonly>${esc(sheet.txt)}</textarea>`}
  else if(sheet.k==='grat'){h=`<div class="st"><h3>Bedtime prayer</h3><button class="x" data-a="close" aria-label="Close">×</button></div><p>Thank you, Jesus, for today. Watch over me and my family tonight. Amen.</p><label class="l" for="grat2">Today I'm thankful for…</label><textarea id="grat2" data-f="grat" rows="2">${esc(gratDraft??info.grat[ymd(new Date())]??'')}</textarea><button class="mega pk" style="margin-top:12px" data-a="savegrat">Save and say good night</button>`}
  return `<div class="shade" data-a="close"></div><div class="sheet" role="dialog" aria-modal="true"><div class="in">${h}</div></div>`}
+
+
+/* Reward list: Mom can change these (points needed in one week, emoji, reward). picked:true hides the "just ideas" note. */
+const RW={start:'2027-01-04',picked:false,list:[
+ {id:'screen',p:150,e:'📱',t:'30 extra minutes of screen time'},
+ {id:'movie',p:300,e:'🎬',t:'Pick the family movie'},
+ {id:'squishy',p:450,e:'🩵',t:'A real new squishy from Mom'}]};
+const PHONE=CFG.momPhone;
+const rwDay=k=>+(days[k]?.pts||0);
+const rwAll=()=>total();
+
+/* ===== Weekly rewards (added Dec 30, 2026). Uses only the new key mll-rw; points come from the existing daily records. ===== */
+const rwPh=()=>String(PHONE||'').replace(/[^0-9+]/g,'');
+const rwMd=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const rwE=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function rwStat(){const n=new Date(),today=ymd(n),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()-((n.getDay()+6)%7));let wk=ymd(m);if(wk<RW.start)wk=RW.start;const live=today>=RW.start;let week=0;if(live){const s0=parseD(wk);for(let i=0;i<7;i++){const k=ymd(new Date(s0.getFullYear(),s0.getMonth(),s0.getDate()+i));if(k>today)break;week+=rwDay(k)}}return{today:rwDay(today),week,all:rwAll(),wk,live}}
+const rwSms=(x,st)=>'sms:'+rwPh()+'&body='+encodeURIComponent('Hi Mom! I earned my reward this week: '+x.t+'. I have '+st.week+' points!');
+function rwCard(){const st=rwStat(),L=RW.list.slice().sort((a,b)=>a.p-b.p),rw=store.get('rw',{}),cl=(rw.c||{})[st.wk]||{},nx=L.find(x=>st.week<x.p),max=L.length?L[L.length-1].p:1,pct=st.live?Math.min(100,Math.round(100*st.week/max)):0,got=st.live?L.filter(x=>st.week>=x.p):[];
+ if(st.live&&got.length>((rw.s||{})[st.wk]||0)){rw.s=rw.s||{};rw.s[st.wk]=got.length;store.set('rw',rw);const g=got[got.length-1];setTimeout(()=>{try{confetti()}catch(e){}try{toast(g.e+' You earned a reward: '+g.t+'! Text Mom to get it.')}catch(e){}},450)}
+ return `<section class="rwc" aria-label="My rewards"><div class="rwh"><b>My rewards</b><span>${st.live?'Week of '+rwMd(parseD(st.wk)):'Starts Monday, '+rwMd(parseD(RW.start))}</span></div>
+ <div class="rwn"><div><b>${st.today}</b><small>today</small></div><div class="big"><b>${st.week}</b><small>this week</small></div><div><b>${st.all}</b><small>all time</small></div></div>
+ <div class="rwbar"><i style="width:${pct}%"></i>${L.map(x=>`<em style="left:${Math.round(100*x.p/max)}%" class="${st.live&&st.week>=x.p?'on':''}">${x.e}</em>`).join('')}</div>
+ <p class="rwnx">${!st.live?'Every check mark earns points. Your reward week starts Monday!':nx?`<b>${nx.p-st.week} more points</b> to ${rwE(nx.t)}`:'You earned every reward this week! Amazing!'}</p>
+ <ul class="rwl">${L.map(x=>{const ok=got.includes(x);return `<li class="${ok?'ok':''}"><span class="rwi">${x.e}</span><span class="rwt">${rwE(x.t)}<small>${x.p} points in one week</small></span>${ok?(cl[x.id]?'<span class="rws">Mom knows ✓</span>':`<a class="rwb" href="${rwSms(x,st)}" data-rwc="${rwE(x.id)}">Text Mom</a>`):(st.live?`<span class="rws">${x.p-st.week} to go</span>`:'')}</li>`}).join('')}</ul>
+ ${RW.picked?'':`<p class="rwp">These are just ideas. On Monday, Jan 4, you pick your own rewards with Mom!</p>`}
+ <p class="rwf">Points start fresh every Monday. Your all-time total keeps growing.</p></section>`}
+document.addEventListener('click',e=>{const a=e.target&&e.target.closest&&e.target.closest('[data-rwc]');if(!a)return;const st=rwStat(),rw=store.get('rw',{});rw.c=rw.c||{};(rw.c[st.wk]=rw.c[st.wk]||{})[a.dataset.rwc]=Date.now();store.set('rw',rw);setTimeout(()=>{try{render()}catch(e){}},900)},true);
 
 function render(){if(!sheet&&pendingNew){sheet=pendingNew;pendingNew=null}const ae=document.activeElement,fid=ae&&ae.id,pos=ae&&ae.selectionStart;
  const v={today:vToday,learn:vLearn,goals:vGoals,jesus:vJesus,sq:vSq}[tab]();
